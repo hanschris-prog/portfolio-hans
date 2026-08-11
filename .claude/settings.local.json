@@ -1,0 +1,23 @@
+{
+  "permissions": {
+    "allow": [
+      "mcp__580427c0-a1fb-48e7-803a-19d545de92c9__whoami",
+      "mcp__580427c0-a1fb-48e7-803a-19d545de92c9__get_metadata",
+      "Bash(npm install *)",
+      "Bash(python3 -c \"import PIL; print\\('PIL ok'\\)\")",
+      "Bash(magick -version)",
+      "Bash(convert -version)",
+      "Bash(npx tsc *)",
+      "Bash(ls -la \"/d/HANS FICHIER/\" 2>&1 | head -20; echo \"---\"; ls -la \"/d/HANS FICHIER/CV HANS S D.pdf\" 2>&1)",
+      "Bash(cd \"C:\\\\Users\\\\HP\\\\Projects\\\\portfolio-hans\" && cp \"/d/HANS FICHIER/CV HANS S D.pdf\" \"public/cv-hans-dossou.pdf\" && ls -la public/)",
+      "Bash(ls -la \"/c/Users/HP/AppData/Local/Packages/Microsoft.ScreenSketch_8wekyb3d8bbwe/TempState/Recordings/\" 2>&1)",
+      "Bash(ffmpeg -version)",
+      "Bash(python -c \"import cv2; print\\('cv2 ok'\\)\")",
+      "Bash(where node *)",
+      "Bash(node -e \"console.log\\(1\\)\")",
+      "mcp__plugin_figma_figma__get_screenshot",
+      "mcp__plugin_figma_figma__get_metadata",
+      "Read(//c//**)"
+    ]
+  }
+}

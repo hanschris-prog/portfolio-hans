@@ -1,0 +1,177 @@
+import heroPortrait from "../assets/figma/hero-portrait.png";
+import iconDownload from "../assets/figma/icon-download.svg";
+import iconFacebook from "../assets/figma/icon-facebook.svg";
+import iconInstagram from "../assets/figma/icon-instagram.svg";
+import iconLinkedin from "../assets/figma/icon-linkedin.svg";
+import iconWhatsapp from "../assets/figma/icon-whatsapp.svg";
+import { GlowButton } from "./ui/GlowButton";
+import { SocialLink } from "./ui/SocialLink";
+import { Typewriter } from "./ui/Typewriter";
+
+const SOCIAL_LINKS = [
+  { label: "LinkedIn", href: "#", icon: iconLinkedin },
+  { label: "WhatsApp", href: "#", icon: iconWhatsapp },
+  { label: "Instagram", href: "#", icon: iconInstagram },
+  { label: "Facebook", href: "#", icon: iconFacebook },
+];
+
+const TYPEWRITER_WORDS = ["Créativité", "Construire", "Designer"];
+
+/**
+ * Paragraphe + "PARLONS DE [mot]" + boutons CTA — le bloc de texte de gauche.
+ * Partagé entre la mise en page mobile (flux normal) et desktop (couche absolue),
+ * seul son conteneur change de positionnement selon le breakpoint.
+ */
+function HeroText() {
+  return (
+    <>
+      <p className="text-lg text-primary-100 md:text-2xl">
+        Mon objectif est de vous accompagner à chaque étape de votre projet, en apportant une vision créative
+        complète — UX/UI Web &amp; Mobile, et Graphisme — pour transformer vos idées en expériences digitales qui
+        marquent durablement vos utilisateurs.
+      </p>
+
+      <div>
+        {/*
+          Figma : Manrope Regular 50px / line-height 44.5 (ratio 0.89), sur une seule ligne — les
+          3 mots du Typewriter ("Créativité", "Construire", "Designer") doivent rester visibles en
+          entier, jamais passer à la ligne. `flex-nowrap` (par défaut, on retire `flex-wrap`) +
+          `whitespace-nowrap` empêchent le retour à la ligne ; la taille se cape à 50px via le même
+          ratio vw que le reste de la composition Figma (50/1920).
+        */}
+        <p className="flex flex-nowrap items-baseline gap-2 font-normal text-2xl leading-[0.89] whitespace-nowrap text-primary-100 sm:text-3xl md:text-4xl lg:text-[min(2.604vw,50px)]">
+          PARLONS DE
+          <Typewriter words={TYPEWRITER_WORDS} className="text-primary-400 uppercase" />
+        </p>
+      </div>
+
+      <div className="flex flex-wrap gap-[27px]">
+        <GlowButton href="#contact">Discuter maintenant</GlowButton>
+        <GlowButton
+          href="/cv-hans-dossou.pdf"
+          download="CV-Hans-Dossou.pdf"
+          icon={<img src={iconDownload} alt="" className="size-6" />}
+        >
+          Télécharger mon cv
+        </GlowButton>
+      </div>
+    </>
+  );
+}
+
+/**
+ * Titre "UI/UX DESIGNER". Taille fidèle au spec Figma (Chillax Semibold, 210px / 13.125rem à
+ * l'échelle de référence 1920px, ratio de line-height 197.2/210 ≈ 0.939) tout en restant fluide :
+ * on utilise un vw équivalent à ce ratio, plafonné à 13.125rem pour ne pas dépasser la taille
+ * Figma sur les écrans plus larges que 1920px.
+ */
+function HeroTitle() {
+  return (
+    <h1 className="text-center font-display text-[13vw] leading-[0.939] font-semibold whitespace-nowrap uppercase md:text-[min(10.9375vw,13.125rem)]">
+      <span className="text-primary-500">UI/UX</span> <span className="text-secondary-100">DESIGNER</span>
+    </h1>
+  );
+}
+
+function HeroPortrait() {
+  return (
+    <img src={heroPortrait} alt="Portrait de Hans Dossou" className="size-full rounded-t-full object-cover" />
+  );
+}
+
+function HeroSocialLinks() {
+  return (
+    <>
+      {SOCIAL_LINKS.map((link) => (
+        <SocialLink key={link.label} {...link} />
+      ))}
+    </>
+  );
+}
+
+export function Hero() {
+  return (
+    <section className="relative overflow-hidden pt-32 pb-16 md:pt-40 lg:pt-20">
+      {/* giant background wordmark — mobile/tablette : simple bandeau sous le titre */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-8 flex justify-center gap-4 font-display text-[min(13.0443vw,250.45px)] leading-none font-bold whitespace-nowrap opacity-10 select-none md:top-4 lg:hidden"
+      >
+        <span className="text-primary-500">HANS</span>
+        <span className="text-[#e5e2e1]">DOSSOU</span>
+      </div>
+
+      {/* Mobile / tablette : titre en flux normal, au-dessus du portrait */}
+      <div className="relative mx-auto max-w-[1920px] px-6 md:px-12 lg:hidden">
+        <HeroTitle />
+      </div>
+
+      {/*
+        La maquette Figma (node 211:79) n'est PAS une grille à 3 colonnes : chaque élément est
+        positionné indépendamment sur un canvas de référence 1920x980 — portrait centré et collé
+        en bas, réseaux sociaux en bloc flottant proche du bord droit, texte ancré à gauche.
+        On reproduit ça avec une couche absolue en % (fidèle aux proportions Figma) à partir de
+        lg, et on repasse en flux normal empilé en dessous.
+      */}
+      <div className="relative mx-auto mt-16 w-full max-w-[1920px] lg:mt-8 lg:aspect-[1920/980]">
+        {/* Mobile / tablette (< lg) : flux normal empilé */}
+        <div className="grid grid-cols-1 items-center gap-12 px-6 md:px-12 lg:hidden">
+          <div className="relative mx-auto aspect-[624/938] w-full max-w-[420px]">
+            <HeroPortrait />
+          </div>
+
+          <div className="max-w-[670px] space-y-16">
+            <HeroText />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <HeroSocialLinks />
+          </div>
+        </div>
+
+        {/* Desktop (>= lg) : composition en couches, positions fidèles à Figma */}
+        <div className="hidden lg:contents">
+          {/*
+            Titre "UI/UX DESIGNER" : dans la maquette, le haut du portrait (la chevelure) passe
+            PAR-DESSUS le bas du titre — le titre est donc rendu avant le portrait dans le DOM,
+            comme le wordmark, pour se retrouver derrière lui.
+          */}
+          <div className="lg:absolute lg:top-[-5px] lg:left-[4.6875%] lg:w-[90.625%]">
+            <HeroTitle />
+          </div>
+
+          {/*
+            Wordmark géant repositionné dans la moitié basse du portrait (y local ≈ 568-819 sur
+            980), rendu AVANT le portrait dans le DOM pour qu'il passe visuellement derrière lui
+            (pas de z-index nécessaire : même contexte d'empilement, l'ordre du DOM suffit).
+          */}
+          <div
+            aria-hidden
+            className="pointer-events-none font-display text-[min(13.0443vw,250.45px)] leading-none font-bold whitespace-nowrap opacity-10 select-none lg:absolute lg:top-[57.96%] lg:inset-x-0 lg:flex lg:justify-center lg:gap-4"
+          >
+            <span className="text-primary-500">HANS</span>
+            <span className="text-[#e5e2e1]">DOSSOU</span>
+          </div>
+
+          {/*
+            Portrait rendu AVANT le bloc texte : contrairement au titre/wordmark, le paragraphe et
+            la ligne "PARLONS DE [mot]" doivent rester au premier plan — le mot le plus long
+            ("Construire") déborde légèrement sur la zone du portrait à certaines largeurs
+            d'écran, il doit donc passer PAR-DESSUS l'image, pas être masqué par elle.
+          */}
+          <div className="aspect-[624/938] lg:absolute lg:bottom-0 lg:left-[calc(50%+4px)] lg:w-[32.5%] lg:-translate-x-1/2">
+            <HeroPortrait />
+          </div>
+
+          <div className="lg:absolute lg:top-[30.1%] lg:left-[4.6875%] lg:w-[34.9%] lg:space-y-16">
+            <HeroText />
+          </div>
+
+          <div className="flex flex-col gap-[23px] lg:absolute lg:top-[44.64%] lg:left-[79.9%] lg:w-[14.53%] lg:-translate-y-1/2">
+            <HeroSocialLinks />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

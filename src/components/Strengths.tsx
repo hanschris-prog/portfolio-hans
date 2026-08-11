@@ -1,0 +1,43 @@
+import iconUsers from "../assets/figma/icon-users.svg";
+import iconMonitor from "../assets/figma/icon-monitor.svg";
+import iconPenTool from "../assets/figma/icon-pen-tool.svg";
+import iconStar from "../assets/figma/icon-star.svg";
+import iconLayout from "../assets/figma/icon-layout.svg";
+import iconLayers from "../assets/figma/icon-layers.svg";
+import iconBrush from "../assets/figma/icon-brush.svg";
+import iconImage from "../assets/figma/icon-image.svg";
+
+const STRENGTHS = [
+  { icon: iconUsers, label: "Expérience utilisateur (UX)" },
+  { icon: iconMonitor, label: "Design d'interface (UI)" },
+  { icon: iconPenTool, label: "Création d'identité visuelle" },
+  { icon: iconStar, label: "Branding & Image de marque" },
+  { icon: iconLayout, label: "Design System" },
+  { icon: iconLayers, label: "Maquettage & Prototypage" },
+  { icon: iconBrush, label: "Direction artistique" },
+  { icon: iconImage, label: "Graphisme & Illustration" },
+];
+
+export function Strengths() {
+  return (
+    <section className="bg-primary-900 px-6 py-24 md:px-[167px]">
+      <div className="mx-auto flex max-w-[1586px] flex-col gap-12">
+        <h2 className="font-display text-3xl font-bold text-secondary-50 md:text-5xl">Mes points forts</h2>
+
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {STRENGTHS.map((item) => (
+            <div
+              key={item.label}
+              className="flex flex-col items-center justify-center gap-8 rounded-2xl bg-white p-10 text-center drop-shadow-[0px_4px_6px_rgba(0,0,0,0.05)]"
+            >
+              <div className="flex size-20 items-center justify-center rounded-full border border-secondary-500 bg-white">
+                <img src={item.icon} alt="" className="size-8" />
+              </div>
+              <p className="text-2xl leading-tight text-primary-900">{item.label}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}

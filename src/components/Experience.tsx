@@ -1,0 +1,94 @@
+import profilePhoto from "../assets/figma/profile-photo.png";
+import iconDownload from "../assets/figma/icon-download.svg";
+import { EXPERIENCE } from "../data/experience";
+import { GlowButton } from "./ui/GlowButton";
+
+/**
+ * "Expériences Professionnelles" : timeline horizontale (desktop) avec ligne
+ * de progression + points, badges de durée, et carte CTA de téléchargement
+ * du CV — reconstruite depuis le node Figma "experience-timeline-redesign".
+ */
+export function Experience() {
+  return (
+    <section id="a-propos" className="bg-primary-900 px-6 py-24 md:px-[167px]">
+      <div className="mx-auto flex max-w-[1586px] flex-col gap-14">
+        <div>
+          <p className="font-mono text-sm font-semibold tracking-[0.2em] text-secondary-500 uppercase">Parcours</p>
+          <h2 className="mt-4 font-display text-3xl font-bold text-secondary-50 md:text-5xl">
+            Expériences Professionnelles
+          </h2>
+        </div>
+
+        <div className="flex flex-col gap-8">
+          {/* points + ligne de progression — décoratifs, desktop uniquement */}
+          <div className="hidden sm:grid sm:grid-cols-3 sm:gap-10">
+            {EXPERIENCE.map((item) => (
+              <span key={`${item.role}-dot`} aria-hidden className="size-2.5 rounded-full bg-secondary-500" />
+            ))}
+          </div>
+          <div className="relative hidden h-px bg-primary-600 sm:block" aria-hidden>
+            <div className="absolute inset-y-0 left-0 h-px bg-secondary-500" style={{ width: "77%" }} />
+          </div>
+
+          <ol className="grid grid-cols-1 gap-10 sm:grid-cols-3">
+            {EXPERIENCE.map((item) => (
+              <li key={item.role} className="flex flex-col gap-4">
+                <span className="h-1.5 w-10 rounded-full bg-secondary-500 sm:hidden" aria-hidden />
+                <span className="w-fit rounded-full border border-secondary-500 px-3 py-1 text-xs font-medium text-secondary-500">
+                  {item.duration}
+                </span>
+                <p className="font-display text-lg font-semibold text-secondary-50 md:text-xl">{item.role}</p>
+                <div className="space-y-1.5">
+                  <p className="text-sm text-primary-100/60">{item.period}</p>
+                  <p className="text-sm text-primary-100/70">{item.description}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+
+          <div className="mt-6 grid grid-cols-2 items-center gap-8 sm:grid-cols-3">
+            {EXPERIENCE.map((item) =>
+              item.onLightCard ? (
+                <span key={item.logoAlt} className="w-fit rounded-lg bg-white p-2">
+                  <img src={item.logo} alt={item.logoAlt} className="h-7 w-auto object-contain md:h-8" />
+                </span>
+              ) : (
+                <img
+                  key={item.logoAlt}
+                  src={item.logo}
+                  alt={item.logoAlt}
+                  className="h-9 w-auto object-contain object-left opacity-90 md:h-10"
+                />
+              ),
+            )}
+          </div>
+        </div>
+
+        <div className="flex flex-col items-center gap-6 rounded-[24px] bg-white p-6 drop-shadow-xl sm:flex-row sm:justify-between sm:gap-8">
+          <div className="flex items-center gap-4">
+            <img
+              src={profilePhoto}
+              alt="Hans Dossou"
+              className="size-14 shrink-0 rounded-full object-cover grayscale"
+            />
+            <div>
+              <p className="font-display text-lg font-semibold text-primary-500">Intéressé.e par mon profil ?</p>
+              <p className="max-w-[420px] text-sm text-primary-400">
+                Télécharger la version pdf de mon Curriculum Vitae pour en savoir plus sur mes expériences et mes
+                compétences.
+              </p>
+            </div>
+          </div>
+          <GlowButton
+            href="/cv-hans-dossou.pdf"
+            download="CV-Hans-Dossou.pdf"
+            size="sm"
+            icon={<img src={iconDownload} alt="" className="size-4" />}
+          >
+            Télécharger mon cv
+          </GlowButton>
+        </div>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,128 @@
+import { useEffect, useState } from "react";
+import logoHansD from "../assets/figma/logo-hansd.svg";
+import { GlowButton } from "./ui/GlowButton";
+
+const NAV_LINKS = [
+  { label: "Projects", href: "#projets" },
+  { label: "à propos", href: "#a-propos" },
+  { label: "prestation", href: "#services" },
+  { label: "contact", href: "#contact" },
+];
+
+/** Petit point sous le libellé du lien actif, pour indiquer la section en cours de lecture. */
+function ActiveDot() {
+  return (
+    <span
+      aria-hidden
+      className="absolute -bottom-2 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-secondary-500"
+    />
+  );
+}
+
+export function Navbar() {
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [activeHref, setActiveHref] = useState<string | null>(null);
+
+  // Scroll-spy : observe chaque section liée depuis la nav et marque comme "active" celle qui
+  // occupe la bande centrale du viewport, pour afficher le point sous la rubrique correspondante.
+  useEffect(() => {
+    const sections = NAV_LINKS.map((link) => ({ href: link.href, el: document.querySelector(link.href) })).filter(
+      (s): s is { href: string; el: Element } => s.el !== null,
+    );
+    if (sections.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            const match = sections.find((s) => s.el === entry.target);
+            if (match) setActiveHref(match.href);
+          }
+        }
+      },
+      { rootMargin: "-45% 0px -50% 0px", threshold: 0 },
+    );
+    sections.forEach((s) => observer.observe(s.el));
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <header className="fixed inset-x-0 top-0 z-50 backdrop-blur-md">
+      <div className="mx-auto flex max-w-[1920px] items-center justify-between px-6 py-4 md:px-12">
+        <a href="#" aria-label="Accueil" onClick={() => setIsMenuOpen(false)}>
+          <img src={logoHansD} alt="Hans.D" className="h-6 w-auto" />
+        </a>
+
+        <nav className="hidden items-center gap-12 md:flex">
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              onClick={() => setActiveHref(link.href)}
+              className={`relative pb-3 text-sm tracking-[0.1em] uppercase transition-colors ${
+                activeHref === link.href ? "text-secondary-100" : "text-[#a3a3a3] hover:text-secondary-100"
+              }`}
+            >
+              {link.label}
+              {activeHref === link.href && <ActiveDot />}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-3">
+          <GlowButton href="#contact" size="sm">
+            Discutons-en
+          </GlowButton>
+
+          {/* Bascule menu mobile : les liens de nav ci-dessus disparaissent sous md, sans ce
+              bouton ils seraient totalement inaccessibles sur téléphone/petite tablette. */}
+          <button
+            type="button"
+            aria-label={isMenuOpen ? "Fermer le menu" : "Ouvrir le menu"}
+            aria-expanded={isMenuOpen}
+            aria-controls="mobile-nav"
+            onClick={() => setIsMenuOpen((open) => !open)}
+            className="flex size-10 shrink-0 items-center justify-center rounded-full border border-primary-500 text-primary-50 md:hidden"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} className="size-5">
+              {isMenuOpen ? (
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 6l12 12M18 6L6 18" />
+              ) : (
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+              )}
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      {isMenuOpen && (
+        <nav
+          id="mobile-nav"
+          className="border-t border-primary-600 bg-primary-900/95 px-6 py-6 backdrop-blur-md md:hidden"
+        >
+          <ul className="flex flex-col gap-1">
+            {NAV_LINKS.map((link) => (
+              <li key={link.label}>
+                <a
+                  href={link.href}
+                  onClick={() => {
+                    setActiveHref(link.href);
+                    setIsMenuOpen(false);
+                  }}
+                  className={`flex items-center gap-2 rounded-lg px-3 py-3 text-sm tracking-[0.1em] uppercase transition-colors hover:bg-primary-600/40 hover:text-secondary-100 ${
+                    activeHref === link.href ? "text-secondary-100" : "text-[#a3a3a3]"
+                  }`}
+                >
+                  {activeHref === link.href && (
+                    <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-secondary-500" />
+                  )}
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
+    </header>
+  );
+}

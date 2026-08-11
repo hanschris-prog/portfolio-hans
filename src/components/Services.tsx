@@ -1,0 +1,46 @@
+import { SERVICES } from "../data/services";
+import { ArrowCta } from "./ui/ArrowCta";
+import { GlowButton } from "./ui/GlowButton";
+
+export function Services() {
+  return (
+    <section id="services" className="bg-primary-900 px-6 py-24 md:px-[153px]">
+      <div className="mx-auto flex max-w-[1600px] flex-col gap-16">
+        <h2 className="font-display text-3xl font-semibold text-secondary-50 md:text-5xl">Mes services</h2>
+
+        <div className="flex flex-col gap-px overflow-hidden rounded-xl">
+          {SERVICES.map((service) => (
+            <div key={service.number} className="rounded-xl bg-primary-400 px-6 py-10 md:px-10">
+              <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-baseline">
+                <div className="flex flex-col items-start gap-6 text-[#f5ede0] md:gap-12">
+                  <p className="text-2xl font-semibold opacity-40">{service.number}</p>
+                  <p className="font-display text-6xl leading-[0.9] font-medium uppercase md:text-8xl lg:text-[9vw] xl:text-[150px]">
+                    {service.title}
+                  </p>
+                  <p className="font-display text-xl font-semibold uppercase">{service.tag}</p>
+                </div>
+
+                <div className="flex max-w-[400px] flex-col gap-2">
+                  <p className="text-base text-[#bfbaad]">{service.description}</p>
+                  <ArrowCta href="#contact">En savoir plus</ArrowCta>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex flex-col items-start gap-8 rounded-[30px] bg-white p-8 drop-shadow-[0px_18px_18px_rgba(26,35,46,0.07)] md:flex-row md:items-center md:justify-between">
+          <div className="space-y-1">
+            <p className="font-display text-2xl font-semibold text-secondary-500 md:text-3xl">
+              Besoin d'un service ?
+            </p>
+            <p className="text-lg font-medium text-primary-400 md:text-xl">Obtenez un devis gratuitement.</p>
+          </div>
+          <GlowButton href="#contact" size="sm">
+            Devis gratuits
+          </GlowButton>
+        </div>
+      </div>
+    </section>
+  );
+}

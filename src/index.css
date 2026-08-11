@@ -1,0 +1,49 @@
+@import "tailwindcss";
+
+@theme {
+  /* Fonts */
+  --font-display: "Chillax", "Manrope", sans-serif;
+  --font-sans: "Manrope", sans-serif;
+  --font-mono: "Space Grotesk", monospace;
+  --font-accent: "Space Grotesk", sans-serif;
+  --font-stat: "Syne", sans-serif;
+
+  /* Colors — design tokens from Figma (colors/*) */
+  --color-primary-50: #e3e6e8;
+  --color-primary-100: #d1d5da;
+  --color-primary-400: #566474;
+  --color-primary-500: #2c3e50;
+  --color-primary-600: #233342;
+  --color-primary-900: #080e15;
+
+  --color-secondary-50: #fbf3ea;
+  --color-secondary-100: #f9ecdc;
+  --color-secondary-400: #e4b374;
+  --color-secondary-500: #db9d47;
+  --color-secondary-900: #483111;
+
+  --color-text-500: #232b30;
+  --color-misc-white: #ffffff;
+
+  --animate-marquee: marquee 30s linear infinite;
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-primary-900);
+  color: var(--color-primary-100);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
