@@ -17,7 +17,8 @@
       "Bash(node -e \"console.log\\(1\\)\")",
       "mcp__plugin_figma_figma__get_screenshot",
       "mcp__plugin_figma_figma__get_metadata",
-      "Read(//c//**)"
+      "Read(//c//**)",
+      "Bash(cp \"/c/Users/HP/Downloads/Logo Hans_portfolio.svg\" \"/c/Users/HP/Projects/portfolio-hans/src/assets/figma/logo-hansd.svg\" && head -c 200 \"/c/Users/HP/Projects/portfolio-hans/src/assets/figma/logo-hansd.svg\")"
     ]
   }
 }
