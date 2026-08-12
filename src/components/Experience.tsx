@@ -46,18 +46,27 @@ export function Experience() {
             ))}
           </ol>
 
+          {/*
+            Figma : les 3 logos partagent la même largeur (296px sur le canevas de référence
+            1920px, soit 296/1920 = 15.417vw), avec chacun sa propre hauteur selon son propre
+            ratio — d'où un dimensionnement par largeur (w-auto sur la hauteur), pas l'inverse.
+          */}
           <div className="mt-6 grid grid-cols-2 items-center gap-8 sm:grid-cols-3">
             {EXPERIENCE.map((item) =>
               item.onLightCard ? (
                 <span key={item.logoAlt} className="w-fit rounded-lg bg-white p-2">
-                  <img src={item.logo} alt={item.logoAlt} className="h-7 w-auto object-contain md:h-8" />
+                  <img
+                    src={item.logo}
+                    alt={item.logoAlt}
+                    className="h-auto w-[min(15.417vw,296px)] object-contain"
+                  />
                 </span>
               ) : (
                 <img
                   key={item.logoAlt}
                   src={item.logo}
                   alt={item.logoAlt}
-                  className="h-9 w-auto object-contain object-left opacity-90 md:h-10"
+                  className="h-auto w-[min(15.417vw,296px)] object-contain object-left opacity-90"
                 />
               ),
             )}

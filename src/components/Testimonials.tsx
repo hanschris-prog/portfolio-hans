@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { TESTIMONIALS } from "../data/testimonials";
 
 function StarRating({ count = 5 }: { count?: number }) {
@@ -37,21 +38,59 @@ function PlaceholderCard() {
   );
 }
 
+/**
+ * Figma : les cartes ne sont pas alignées à plat côte à côte — elles forment une pile
+ * éventail. La carte centrale reste droite et passe devant ; les cartes latérales pivotent
+ * vers l'extérieur et redescendent légèrement derrière elle. Calculé dynamiquement (nombre de
+ * cartes variable) donc via style inline : une classe Tailwind arbitraire ne peut pas être
+ * générée pour une valeur connue seulement à l'exécution.
+ */
+function getStackStyle(index: number, total: number): CSSProperties {
+  const mid = (total - 1) / 2;
+  const offset = index - mid; // négatif à gauche du centre, positif à droite, 0 au centre
+  const rotate = offset * 6; // degrés — cartes latérales pivotées vers l'extérieur
+  const translateY = Math.abs(offset) * 22; // px — cartes latérales plus basses, en retrait
+  return {
+    transform: `rotate(${rotate}deg) translateY(${translateY}px)`,
+    zIndex: Math.round(10 + total - Math.abs(offset)), // carte centrale au-dessus
+  };
+}
+
 export function Testimonials() {
   const missingSlots = Math.max(0, 3 - TESTIMONIALS.length);
+  const totalCards = TESTIMONIALS.length + missingSlots;
+  const activeDot = Math.floor((totalCards - 1) / 2);
 
   return (
     <section className="bg-primary-900 px-6 py-24 md:px-[170px]">
       <div className="mx-auto flex max-w-[1600px] flex-col items-center gap-14">
         <h2 className="w-full font-display text-3xl font-semibold text-secondary-50 md:text-5xl">Témoignages</h2>
 
-        <div className="flex w-full flex-wrap items-center justify-center gap-8">
-          {TESTIMONIALS.map((t) => (
-            <TestimonialCard key={t.name} {...t} />
-          ))}
-          {Array.from({ length: missingSlots }).map((_, i) => (
-            <PlaceholderCard key={i} />
-          ))}
+        <div className="flex flex-col items-center gap-6">
+          <div className="flex w-full flex-wrap items-center justify-center gap-8 py-6 sm:flex-nowrap">
+            {TESTIMONIALS.map((t, i) => (
+              <div key={t.name} style={getStackStyle(i, totalCards)}>
+                <TestimonialCard {...t} />
+              </div>
+            ))}
+            {Array.from({ length: missingSlots }).map((_, i) => (
+              <div key={i} style={getStackStyle(TESTIMONIALS.length + i, totalCards)}>
+                <PlaceholderCard />
+              </div>
+            ))}
+          </div>
+
+          {/* Points de pagination — décoratifs, un par carte affichée (comme sur la maquette). */}
+          <div className="flex items-center gap-2" aria-hidden>
+            {Array.from({ length: totalCards }).map((_, i) => (
+              <span
+                key={i}
+                className={`h-1.5 rounded-full transition-all ${
+                  i === activeDot ? "w-6 bg-secondary-400" : "w-1.5 bg-primary-400"
+                }`}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </section>
