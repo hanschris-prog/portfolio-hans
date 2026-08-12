@@ -1,5 +1,5 @@
 import logoMaxmagic from "../assets/figma/logo-maxmagic.png";
-import logoSpecialtouch from "../assets/figma/logo-specialtouch.png";
+import logoSpecialtouch from "../assets/figma/logo-specialtouch.svg";
 import logoKpsgroupe from "../assets/figma/logo-kpsgroupe.png";
 
 export type ExperienceItem = {
@@ -9,9 +9,9 @@ export type ExperienceItem = {
   description: string;
   logo: string;
   logoAlt: string;
-  /** Le logo Special Touch est un pavé blanc opaque (texte noir) : illisible
-   * sur fond sombre sans carte claire derrière, contrairement aux 2 autres
-   * logos qui sont déjà blancs/transparents. Matché depuis la maquette Figma. */
+  /** Le logo Special Touch a un fond blanc et du texte sombre : illisible
+   * directement sur le fond sombre de la section sans carte claire derrière,
+   * contrairement aux 2 autres logos qui sont déjà blancs/transparents. */
   onLightCard?: boolean;
 };
 
@@ -28,7 +28,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     duration: "03 Mois",
     role: "Graphiste & UI/UX Designer",
     period: "Juil 2025 - Août 2025",
-    description: "Conception d'identités visuelles et de supports de communication digitaux.",
+    description: "Application de tâches sur des sites WordPress, conception Figma et création de quelques supports digitaux.",
     logo: logoSpecialtouch,
     logoAlt: "Special Touch",
     onLightCard: true,
@@ -37,7 +37,7 @@ export const EXPERIENCE: ExperienceItem[] = [
     duration: "En cours",
     role: "UX/UI Designer & Brand Designer",
     period: "Sep 2025 –",
-    description: "Optimisation de parcours utilisateurs et design system pour solutions SaaS.",
+    description: "Création et conception de maquettes Hi-Fi avec Figma, et intégration de maquettes avec l'IA.",
     logo: logoKpsgroupe,
     logoAlt: "KPS Groupe",
   },

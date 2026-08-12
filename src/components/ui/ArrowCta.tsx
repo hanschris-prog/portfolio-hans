@@ -11,13 +11,13 @@ export function ArrowCta({ children, href = "#", className = "" }: ArrowCtaProps
   return (
     <a
       href={href}
-      className={`group flex items-center gap-2 text-sm font-bold tracking-wide text-primary-100/70 uppercase transition-colors hover:text-secondary-400 ${className}`}
+      className={`group flex items-center gap-2 text-sm font-bold tracking-wide text-primary-100/70 uppercase transition-colors hover:text-secondary-400 group-hover/service:text-secondary-400 ${className}`}
     >
       {children}
       <img
         src={arrowRight}
         alt=""
-        className="size-3 transition-transform group-hover:translate-x-1"
+        className="size-3 transition-transform group-hover:translate-x-1 group-hover/service:translate-x-1"
       />
     </a>
   );

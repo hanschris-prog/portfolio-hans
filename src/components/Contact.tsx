@@ -8,32 +8,70 @@ import sendIcon from "../assets/figma/send-icon.svg";
 import { InputField, PhoneField, TextareaField } from "./ui/FormField";
 import { GlowButton } from "./ui/GlowButton";
 
+// Clé gratuite récupérée sur web3forms.com (app.web3forms.com) après
+// vérification de l'email doshans.designer@yahoo.com. Remplace la valeur
+// ci-dessous par ta vraie clé une fois que tu l'as.
+const WEB3FORMS_ACCESS_KEY = "d4ea14aa-2ec9-488e-b5e9-93d1a9492931";
+
+// Numéro WhatsApp au format international, SANS le "+" ni espaces (format
+// attendu par les liens wa.me). +229 0166869870 devient 229166869870.
+const WHATSAPP_NUMBER = "229166869870";
+
 const CONTACT_INFO = [
   { icon: iconMail, label: "Email", value: "doshans.designer@yahoo.com" },
   { icon: iconPhone, label: "Téléphone", value: "+229 0166869870" },
   { icon: iconMapPin, label: "Adresse", value: "Cotonou, Bénin" },
 ];
 
-export function Contact() {
-  const [name, setName] = useState("");
-  const [message, setMessage] = useState("");
+type SubmitStatus = "idle" | "sending" | "success" | "error";
 
-  function handleSubmit(e: FormEvent) {
+export function Contact() {
+  const [status, setStatus] = useState<SubmitStatus>("idle");
+
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    // Pas de backend branché pour l'instant : on ouvre le client mail avec le
-    // message pré-rempli. Remplace par Formspree/EmailJS/API perso si besoin.
-    const subject = encodeURIComponent(`Nouveau message de ${name || "un visiteur"}`);
-    const body = encodeURIComponent(message);
-    window.location.href = `mailto:${CONTACT_INFO[0].value}?subject=${subject}&body=${body}`;
+    setStatus("sending");
+
+    // `e.currentTarget` redevient `null` après un `await` (comportement standard du DOM :
+    // currentTarget n'est valide que pendant la répartition synchrone de l'événement) — on le
+    // capture donc tout de suite pour pouvoir appeler `.reset()` dessus après l'envoi, sans quoi
+    // ça lève une exception silencieuse et affiche "erreur" même quand l'email part correctement.
+    const form = e.currentTarget;
+
+    // web3forms ne répond en JSON que pour une requête Content-Type: application/json —
+    // en multipart/FormData (l'ancien code), l'API renvoie une page HTML de succès ; le
+    // `response.json()` ci-dessous échouait donc systématiquement, même avec une clé valide,
+    // et tombait dans le catch → message d'erreur affiché à chaque envoi.
+    const formData = new FormData(form);
+    const payload = Object.fromEntries(formData.entries());
+    payload.access_key = WEB3FORMS_ACCESS_KEY;
+
+    try {
+      const response = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const result = await response.json();
+
+      if (result.success) {
+        setStatus("success");
+        form.reset();
+      } else {
+        setStatus("error");
+      }
+    } catch {
+      setStatus("error");
+    }
   }
 
   return (
     <section
       id="contact"
-      className="bg-primary-900 px-6 py-16 md:px-10 md:py-16 lg:px-16 lg:py-20 xl:px-[170px] xl:py-[70px]"
+      className="bg-primary-900 px-6 py-16 md:px-10 md:py-16 lg:px-16 lg:py-20 xl:px-[170px] xl:py-24"
     >
       <div className="mx-auto flex max-w-[1580px] flex-col items-stretch gap-12 rounded-[24px] bg-primary-50 p-8 md:p-12 lg:flex-row lg:gap-12 lg:p-12 xl:p-20">
-        {/* colonne gauche — coordonnées (pas de fond propre, transparente sur le bloc clair) */}
+        {/* colonne gauche — coordonnées */}
         <div className="flex flex-1 flex-col justify-between gap-12 lg:flex-[1.4]">
           <div className="flex flex-col gap-4 text-[#1a2734]">
             <p className="font-display text-2xl font-bold md:text-[31px] md:leading-[40px]">
@@ -62,32 +100,51 @@ export function Contact() {
           </div>
         </div>
 
-        {/* colonne droite — carte formulaire, seule élévation blanche du bloc */}
+        {/* colonne droite — formulaire */}
         <div className="w-full rounded-2xl bg-white p-6 shadow-[0px_12px_16px_rgba(27,77,77,0.03)] md:p-8 lg:max-w-[580px] lg:flex-1">
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
-            <InputField
-              id="name"
-              label="Nom et prénom(s)"
-              placeholder="Ex : John Doe"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-            <InputField id="email" type="email" label="Email" placeholder="Ex : johndoe@example.com" required />
+            <input type="hidden" name="subject" value="Nouveau message depuis le portfolio" />
+
+            <InputField id="name" name="nom_complet" label="Nom et prénom(s)" placeholder="Ex : John Doe" required />
+            <InputField id="email" name="email" type="email" label="Email" placeholder="Ex : johndoe@example.com" required />
             <PhoneField />
-            <InputField id="subject" label="Objet du message" placeholder="Ex : Collaboration, Devis, Préoccupation..." />
-            <TextareaField
-              id="message"
-              label="Message"
-              placeholder="Entrer votre message ici..."
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              required
-            />
-            <GlowButton className="mx-auto mt-2" icon={<img src={sendIcon} alt="" className="size-4" />}>
-              Envoyer
+            <InputField id="objet" name="objet" label="Objet du message" placeholder="Ex : Collaboration, Devis, Préoccupation..." />
+            <TextareaField id="message" name="message" label="Message" placeholder="Entrer votre message ici..." required />
+
+            {status === "success" && (
+              <p className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
+                Message envoyé ! Je te réponds dès que possible.
+              </p>
+            )}
+            {status === "error" && (
+              <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                Une erreur est survenue, réessaie ou contacte-moi directement par email.
+              </p>
+            )}
+
+            <GlowButton
+              type="submit"
+              disabled={status === "sending"}
+              className="mx-auto mt-2"
+              icon={<img src={sendIcon} alt="" className="size-4" />}
+            >
+              {status === "sending" ? "Envoi..." : "Envoyer"}
             </GlowButton>
           </form>
+
+          <p className="mt-4 text-center text-xs text-primary-400">
+            ou{" "}
+            <a
+              href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+                "Bonjour Hans, je vous contacte depuis votre portfolio.",
+              )}`}
+              target="_blank"
+              rel="noreferrer"
+              className="font-semibold text-secondary-500 underline-offset-2 hover:underline"
+            >
+              contactez-moi directement sur WhatsApp
+            </a>
+          </p>
         </div>
       </div>
     </section>

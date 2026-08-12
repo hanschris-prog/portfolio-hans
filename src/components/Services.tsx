@@ -10,11 +10,14 @@ export function Services() {
 
         <div className="flex flex-col gap-px overflow-hidden rounded-xl">
           {SERVICES.map((service) => (
-            <div key={service.number} className="rounded-xl bg-primary-400 px-6 py-10 md:px-10">
+            <div
+              key={service.number}
+              className="group/service rounded-xl bg-primary-400 px-6 py-10 transition-colors duration-300 hover:bg-primary-500 md:px-10"
+            >
               <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-baseline">
                 <div className="flex flex-col items-start gap-6 text-[#f5ede0] md:gap-12">
                   <p className="text-2xl font-semibold opacity-40">{service.number}</p>
-                  <p className="font-display text-6xl leading-[0.9] font-medium uppercase md:text-8xl lg:text-[9vw] xl:text-[150px]">
+                  <p className="font-display text-6xl leading-[0.9] font-medium uppercase transition-colors duration-300 group-hover/service:text-secondary-400 md:text-8xl lg:text-[9vw] xl:text-[150px]">
                     {service.title}
                   </p>
                   <p className="font-display text-xl font-semibold uppercase">{service.tag}</p>

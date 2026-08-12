@@ -26,9 +26,10 @@ export function Navbar() {
   // Scroll-spy : observe chaque section liée depuis la nav et marque comme "active" celle qui
   // occupe la bande centrale du viewport, pour afficher le point sous la rubrique correspondante.
   useEffect(() => {
-    const sections = NAV_LINKS.map((link) => ({ href: link.href, el: document.querySelector(link.href) })).filter(
-      (s): s is { href: string; el: Element } => s.el !== null,
-    );
+    const sections = NAV_LINKS.map((link) => ({
+      href: link.href,
+      el: document.querySelector(link.href),
+    })).filter((s): s is { href: string; el: Element } => s.el !== null);
     if (sections.length === 0) return;
 
     const observer = new IntersectionObserver(
@@ -47,10 +48,14 @@ export function Navbar() {
   }, []);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 backdrop-blur-md">
+    // bg-primary-900/70 : le header n'avait qu'un flou (backdrop-blur) sans fond propre, donc
+    // au-dessus d'une section claire (la carte blanche de Contact) le logo et les liens
+    // clairs devenaient illisibles sur fond clair flouté. Un fond sombre semi-transparent fixe
+    // garantit un contraste correct quelle que soit la section défilée en dessous.
+    <header className="fixed inset-x-0 top-0 z-50 bg-primary-900/70 backdrop-blur-md">
       <div className="mx-auto flex max-w-[1920px] items-center justify-between px-6 py-4 md:px-12">
         <a href="#" aria-label="Accueil" onClick={() => setIsMenuOpen(false)}>
-          <img src={logoHansD} alt="Hans.D" className="h-6 w-auto" />
+          <img src={logoHansD} alt="Hans.D" className="h-8 w-auto" />
         </a>
 
         <nav className="hidden items-center gap-12 md:flex">
@@ -60,7 +65,9 @@ export function Navbar() {
               href={link.href}
               onClick={() => setActiveHref(link.href)}
               className={`relative pb-3 text-sm tracking-[0.1em] uppercase transition-colors ${
-                activeHref === link.href ? "text-secondary-100" : "text-[#a3a3a3] hover:text-secondary-100"
+                activeHref === link.href
+                  ? "text-secondary-100"
+                  : "text-[#a3a3a3] hover:text-secondary-100"
               }`}
             >
               {link.label}
@@ -70,7 +77,7 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <GlowButton href="#contact" size="sm">
+          <GlowButton href="https://wa.me/2290166869870" size="sm">
             Discutons-en
           </GlowButton>
 
@@ -84,11 +91,25 @@ export function Navbar() {
             onClick={() => setIsMenuOpen((open) => !open)}
             className="flex size-10 shrink-0 items-center justify-center rounded-full border border-primary-500 text-primary-50 md:hidden"
           >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.75} className="size-5">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.75}
+              className="size-5"
+            >
               {isMenuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 6l12 12M18 6L6 18" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M6 6l12 12M18 6L6 18"
+                />
               ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  d="M4 7h16M4 12h16M4 17h16"
+                />
               )}
             </svg>
           </button>
@@ -110,11 +131,16 @@ export function Navbar() {
                     setIsMenuOpen(false);
                   }}
                   className={`flex items-center gap-2 rounded-lg px-3 py-3 text-sm tracking-[0.1em] uppercase transition-colors hover:bg-primary-600/40 hover:text-secondary-100 ${
-                    activeHref === link.href ? "text-secondary-100" : "text-[#a3a3a3]"
+                    activeHref === link.href
+                      ? "text-secondary-100"
+                      : "text-[#a3a3a3]"
                   }`}
                 >
                   {activeHref === link.href && (
-                    <span aria-hidden className="size-1.5 shrink-0 rounded-full bg-secondary-500" />
+                    <span
+                      aria-hidden
+                      className="size-1.5 shrink-0 rounded-full bg-secondary-500"
+                    />
                   )}
                   {link.label}
                 </a>

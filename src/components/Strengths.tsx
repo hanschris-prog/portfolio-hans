@@ -1,21 +1,23 @@
 import iconUsers from "../assets/figma/icon-users.svg";
-import iconMonitor from "../assets/figma/icon-monitor.svg";
 import iconPenTool from "../assets/figma/icon-pen-tool.svg";
 import iconStar from "../assets/figma/icon-star.svg";
 import iconLayout from "../assets/figma/icon-layout.svg";
 import iconLayers from "../assets/figma/icon-layers.svg";
 import iconBrush from "../assets/figma/icon-brush.svg";
 import iconImage from "../assets/figma/icon-image.svg";
+import iconAiLayout from "../assets/figma/icon-ai-layout.svg";
+import iconSparkles from "../assets/figma/icon-sparkles.svg";
 
 const STRENGTHS = [
-  { icon: iconUsers, label: "Expérience utilisateur (UX)" },
-  { icon: iconMonitor, label: "Design d'interface (UI)" },
+  { icon: iconUsers, label: "Expérience & Design d'interface (UX/UI)" },
   { icon: iconPenTool, label: "Création d'identité visuelle" },
   { icon: iconStar, label: "Branding & Image de marque" },
   { icon: iconLayout, label: "Design System" },
   { icon: iconLayers, label: "Maquettage & Prototypage" },
   { icon: iconBrush, label: "Direction artistique" },
   { icon: iconImage, label: "Graphisme & Illustration" },
+  { icon: iconAiLayout, label: "Intégration maquette avec IA" },
+  { icon: iconSparkles, label: "Prompting IA" },
 ];
 
 export function Strengths() {

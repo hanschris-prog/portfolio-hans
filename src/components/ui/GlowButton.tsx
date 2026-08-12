@@ -7,28 +7,34 @@ type GlowButtonProps = {
   size?: "sm" | "md";
   className?: string;
   download?: boolean | string;
+  /** Si fourni, le bouton devient un vrai <button> (utile dans un <form>) au
+   * lieu d'un lien <a> — un <a> ne déclenche jamais la soumission d'un
+   * formulaire, même cliqué à l'intérieur d'un <form>. */
+  type?: "button" | "submit";
+  disabled?: boolean;
 };
 
 /**
  * Pill-shaped CTA button with a soft radial glow + drop shadow, matching the
  * "Discuter maintenant" / "Télécharger mon cv" buttons in the Figma hero.
+ * Rend un <a> si `href` est fourni (navigation), ou un <button> si `type`
+ * est fourni (action/formulaire) — jamais les deux à la fois.
  */
 export function GlowButton({
   children,
-  href = "#",
+  href,
   icon,
   size = "md",
   className = "",
   download,
+  type,
+  disabled = false,
 }: GlowButtonProps) {
   const sizing = size === "md" ? "gap-2 px-6 py-3.5 text-base" : "gap-1.5 px-4 py-2 text-sm";
+  const classes = `group relative flex items-center justify-center ${sizing} shrink-0 overflow-hidden rounded-full bg-primary-600 font-medium text-white shadow-[0px_8px_16px_0px_rgba(0,0,0,0.25)] transition-transform duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 ${className}`;
 
-  return (
-    <a
-      href={href}
-      download={download}
-      className={`group relative flex items-center justify-center ${sizing} shrink-0 overflow-hidden rounded-full bg-primary-600 font-medium text-white shadow-[2px_20px_34px_0px_rgba(0,0,0,0.5)] transition-transform duration-200 hover:-translate-y-0.5 ${className}`}
-    >
+  const content = (
+    <>
       <span
         aria-hidden
         className="pointer-events-none absolute inset-0 rounded-full opacity-70"
@@ -43,6 +49,20 @@ export function GlowButton({
       />
       <span className="relative">{children}</span>
       {icon && <span className="relative shrink-0">{icon}</span>}
+    </>
+  );
+
+  if (type) {
+    return (
+      <button type={type} disabled={disabled} className={classes}>
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <a href={href ?? "#"} download={download} className={classes}>
+      {content}
     </a>
   );
 }

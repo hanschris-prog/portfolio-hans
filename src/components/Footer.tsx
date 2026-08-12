@@ -3,12 +3,11 @@ export function Footer() {
   const label = monthYear.charAt(0).toUpperCase() + monthYear.slice(1);
 
   return (
-    <footer className="bg-primary-500 px-6 py-16 text-center md:px-12">
-      <p className="text-base font-medium text-white">
-        Copyright © {label}. Conçu par Hans DOSSOU, développé par{" "}
-        {/* "Tropi Land" (police custom du logotype Figma) n'est pas encore dans le design system du projet — à ajouter si tu veux la reproduire exactement. */}
-        <span className="font-display">JARA Agency</span>
-      </p>
+    // bg-primary-900 : même fond que toutes les autres sections (Hero, Stats, Projects...),
+    // pour rester cohérent avec la DA au lieu du primary-500 (bleu-gris plus clair) précédent,
+    // qui créait une bande visiblement plus claire tout en bas de la page.
+    <footer className="bg-primary-900 px-6 py-16 text-center md:px-12">
+      <p className="text-base font-medium text-primary-100">Copyright © {label}. Conçu et développé par Hans DOSSOU.</p>
     </footer>
   );
 }

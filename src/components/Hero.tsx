@@ -9,10 +9,26 @@ import { SocialLink } from "./ui/SocialLink";
 import { Typewriter } from "./ui/Typewriter";
 
 const SOCIAL_LINKS = [
-  { label: "LinkedIn", href: "#", icon: iconLinkedin },
-  { label: "WhatsApp", href: "#", icon: iconWhatsapp },
-  { label: "Instagram", href: "#", icon: iconInstagram },
-  { label: "Facebook", href: "#", icon: iconFacebook },
+  {
+    label: "LinkedIn",
+    href: "https://www.linkedin.com/in/hans-dossou-649687342/",
+    icon: iconLinkedin,
+  },
+  {
+    label: "WhatsApp",
+    href: "https://wa.me/2290166869870",
+    icon: iconWhatsapp,
+  },
+  {
+    label: "Instagram",
+    href: "https://www.instagram.com/hans_keyz01?igsh=MW9rMWd6cWpidTF1aA%3D%3D&utm_source=qr",
+    icon: iconInstagram,
+  },
+  {
+    label: "Facebook",
+    href: "https://www.facebook.com/hansdossou.silv/",
+    icon: iconFacebook,
+  },
 ];
 
 const TYPEWRITER_WORDS = ["Créativité", "Construire", "Designer"];
@@ -26,8 +42,9 @@ function HeroText() {
   return (
     <>
       <p className="text-lg text-primary-100 md:text-2xl">
-        Mon objectif est de vous accompagner à chaque étape de votre projet, en apportant une vision créative
-        complète — UX/UI Web &amp; Mobile, et Graphisme — pour transformer vos idées en expériences digitales qui
+        Mon objectif est de vous accompagner à chaque étape de votre projet, en
+        apportant une vision créative complète — UX/UI Web &amp; Mobile, et
+        Graphisme — pour transformer vos idées en expériences digitales qui
         marquent durablement vos utilisateurs.
       </p>
 
@@ -41,7 +58,10 @@ function HeroText() {
         */}
         <p className="flex flex-nowrap items-baseline gap-2 font-normal text-2xl leading-[0.89] whitespace-nowrap text-primary-100 sm:text-3xl md:text-4xl lg:text-[min(2.604vw,50px)]">
           PARLONS DE
-          <Typewriter words={TYPEWRITER_WORDS} className="text-primary-400 uppercase" />
+          <Typewriter
+            words={TYPEWRITER_WORDS}
+            className="text-primary-400 uppercase"
+          />
         </p>
       </div>
 
@@ -68,14 +88,19 @@ function HeroText() {
 function HeroTitle() {
   return (
     <h1 className="text-center font-display text-[13vw] leading-[0.939] font-semibold whitespace-nowrap uppercase md:text-[min(10.9375vw,13.125rem)]">
-      <span className="text-primary-500">UI/UX</span> <span className="text-secondary-100">DESIGNER</span>
+      <span className="text-primary-500">UI/UX</span>{" "}
+      <span className="text-secondary-100">DESIGNER</span>
     </h1>
   );
 }
 
 function HeroPortrait() {
   return (
-    <img src={heroPortrait} alt="Portrait de Hans Dossou" className="size-full rounded-t-full object-cover" />
+    <img
+      src={heroPortrait}
+      alt="Portrait de Hans Dossou"
+      className="size-full rounded-t-full object-cover"
+    />
   );
 }
 
@@ -91,7 +116,7 @@ function HeroSocialLinks() {
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden pt-32 pb-16 md:pt-40 lg:pt-20">
+    <section className="relative overflow-hidden pt-32 pb-16 md:pt-40 lg:pt-16 lg:pb-4">
       {/* giant background wordmark — mobile/tablette : simple bandeau sous le titre */}
       <div
         aria-hidden

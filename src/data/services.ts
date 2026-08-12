@@ -34,4 +34,11 @@ export const SERVICES: Service[] = [
     description:
       "Identité visuelle, typographie sur-mesure et direction artistique. Construire un langage visuel fort et cohérent à travers tous vos supports.",
   },
+  {
+    number: "05",
+    title: "Intégration IA",
+    tag: "Figma & IA",
+    description:
+      "Intégration de maquettes Figma via l'intelligence artificielle, pour accélérer le passage du design à l'interface fonctionnelle sans compromis sur la qualité.",
+  },
 ];
