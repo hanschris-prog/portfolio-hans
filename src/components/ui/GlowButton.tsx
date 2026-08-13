@@ -30,7 +30,10 @@ export function GlowButton({
   type,
   disabled = false,
 }: GlowButtonProps) {
-  const sizing = size === "md" ? "gap-2 px-6 py-3.5 text-base" : "gap-1.5 px-4 py-2 text-sm";
+  // py-3 sur "sm" (au lieu de py-2) : la zone tactile atteint ~44px de haut, le minimum
+  // recommandé pour une cible sur mobile (le bouton "Discutons-en" reste visible sur tous les
+  // écrans, y compris téléphone, à côté du hamburger).
+  const sizing = size === "md" ? "gap-2 px-6 py-3.5 text-base" : "gap-1.5 px-4 py-3 text-sm";
   const classes = `group relative flex items-center justify-center ${sizing} shrink-0 overflow-hidden rounded-full bg-primary-600 font-medium text-white shadow-[0px_8px_16px_0px_rgba(0,0,0,0.25)] transition-transform duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 ${className}`;
 
   const content = (

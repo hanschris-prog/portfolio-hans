@@ -10,7 +10,7 @@ import { GlowButton } from "./ui/GlowButton";
  */
 export function Experience() {
   return (
-    <section id="a-propos" className="bg-primary-900 px-6 py-24 md:px-[167px]">
+    <section id="a-propos" className="bg-primary-900 px-6 py-16 md:px-[167px] lg:py-24">
       <div className="mx-auto flex max-w-[1586px] flex-col gap-14">
         <div>
           <p className="font-mono text-sm font-semibold tracking-[0.2em] text-secondary-500 uppercase">Parcours</p>
@@ -34,9 +34,39 @@ export function Experience() {
             {EXPERIENCE.map((item) => (
               <li key={item.role} className="flex flex-col gap-4">
                 <span className="h-1.5 w-10 rounded-full bg-secondary-500 sm:hidden" aria-hidden />
-                <span className="w-fit rounded-full border border-secondary-500 px-3 py-1 text-xs font-medium text-secondary-500">
-                  {item.duration}
-                </span>
+                {/*
+                  Mobile (< sm) uniquement : logo affiché sur la ligne du badge de durée, pour
+                  que chaque logo reste rattaché sans ambiguïté à SON expérience — en une seule
+                  colonne empilée, la rangée de logos séparée plus bas perdait toute
+                  correspondance visuelle avec les entrées (elle ne s'alignait plus par colonne
+                  comme à partir de sm). À partir de sm, la rangée de logos ci-dessous suffit
+                  (l'alignement de colonne fait le lien), donc pas de doublon ici.
+                */}
+                <div className="flex items-center gap-16">
+                  <span className="w-fit rounded-full border border-secondary-500 px-3 py-1 text-xs font-medium text-secondary-500">
+                    {item.duration}
+                  </span>
+                  {/*
+                    Écart badge → logo uniforme sur les 3 cartes : gap-10 est posé sur le
+                    conteneur flex commun (badge + wrapper du logo), donc l'écart mesuré jusqu'au
+                    bord du wrapper est identique partout, quelle que soit la taille propre à
+                    chaque logo (cf. logoHeightClass pour KPS Groupe, plus grand car son ratio
+                    861x356 très plat le fait paraître petit à hauteur égale avec les autres).
+                  */}
+                  <span className="shrink-0 sm:hidden">
+                    {item.onLightCard ? (
+                      <span className="flex w-fit items-center rounded-md bg-white p-1.5">
+                        <img src={item.logo} alt={item.logoAlt} className="h-7 w-auto object-contain" />
+                      </span>
+                    ) : (
+                      <img
+                        src={item.logo}
+                        alt={item.logoAlt}
+                        className={`${item.logoHeightClass ?? "h-9"} w-auto object-contain opacity-90`}
+                      />
+                    )}
+                  </span>
+                </div>
                 <p className="font-display text-lg font-semibold text-secondary-50 md:text-xl">{item.role}</p>
                 <div className="space-y-1.5">
                   <p className="text-sm text-primary-100/60">{item.period}</p>
@@ -50,8 +80,10 @@ export function Experience() {
             Figma : les 3 logos partagent la même largeur (296px sur le canevas de référence
             1920px, soit 296/1920 = 15.417vw), avec chacun sa propre hauteur selon son propre
             ratio — d'où un dimensionnement par largeur (w-auto sur la hauteur), pas l'inverse.
+            À partir de sm uniquement : sur mobile le logo est déjà affiché sur la ligne de
+            période de chaque entrée (cf. ci-dessus), donc pas dupliqué ici.
           */}
-          <div className="mt-6 grid grid-cols-2 items-center gap-8 sm:grid-cols-3">
+          <div className="hidden items-center gap-8 sm:grid sm:grid-cols-3">
             {EXPERIENCE.map((item) =>
               item.onLightCard ? (
                 <span key={item.logoAlt} className="w-fit rounded-lg bg-white p-2">
@@ -73,7 +105,33 @@ export function Experience() {
           </div>
         </div>
 
-        <div className="flex flex-col items-center gap-6 rounded-[24px] bg-white p-6 drop-shadow-xl sm:flex-row sm:justify-between sm:gap-8">
+        {/*
+          Mobile (< sm) : carte verticale — grande photo pleine largeur en haut, texte, puis
+          bouton pleine largeur — plutôt que la version desktop (petit avatar rond + texte sur
+          une ligne, bouton à côté). Photo provisoire (profilePhoto, celle déjà utilisée en
+          rond) : à remplacer si une photo dédiée à ce format portrait est fournie.
+        */}
+        <div className="flex flex-col items-stretch gap-5 overflow-hidden rounded-[24px] bg-white p-4 drop-shadow-xl sm:hidden">
+          <img src={profilePhoto} alt="Hans Dossou" className="aspect-5/6 w-full rounded-2xl object-cover grayscale" />
+          <div className="space-y-2">
+            <p className="font-display text-xl font-semibold text-primary-500">Intéressé.e par mon profil ?</p>
+            <p className="text-sm text-primary-400">
+              Télécharger la version pdf de mon Curriculum Vitae pour en savoir plus sur mes expériences et mes
+              compétences.
+            </p>
+          </div>
+          <GlowButton
+            href="/cv-hans-dossou.pdf"
+            download="CV-Hans-Dossou.pdf"
+            className="w-full min-h-11"
+            icon={<img src={iconDownload} alt="" className="size-4" />}
+          >
+            Télécharger mon cv
+          </GlowButton>
+        </div>
+
+        {/* Desktop/tablette (>= sm) : version horizontale inchangée. */}
+        <div className="hidden items-center gap-6 rounded-[24px] bg-white p-6 drop-shadow-xl sm:flex sm:justify-between sm:gap-8">
           <div className="flex items-center gap-4">
             <img
               src={profilePhoto}

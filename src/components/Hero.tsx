@@ -94,14 +94,8 @@ function HeroTitle() {
   );
 }
 
-function HeroPortrait() {
-  return (
-    <img
-      src={heroPortrait}
-      alt="Portrait de Hans Dossou"
-      className="size-full rounded-t-full object-cover"
-    />
-  );
+function HeroPortrait({ className = "rounded-t-full" }: { className?: string }) {
+  return <img src={heroPortrait} alt="Portrait de Hans Dossou" className={`size-full object-cover ${className}`} />;
 }
 
 function HeroSocialLinks() {
@@ -116,19 +110,60 @@ function HeroSocialLinks() {
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden pt-32 pb-16 md:pt-40 lg:pt-16 lg:pb-4">
-      {/* giant background wordmark — mobile/tablette : simple bandeau sous le titre */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-8 flex justify-center gap-4 font-display text-[min(13.0443vw,250.45px)] leading-none font-bold whitespace-nowrap opacity-10 select-none md:top-4 lg:hidden"
-      >
-        <span className="text-primary-500">HANS</span>
-        <span className="text-[#e5e2e1]">DOSSOU</span>
-      </div>
+    <section className="hero-section relative overflow-hidden pb-16 pt-24 md:pt-40 lg:pt-16 lg:pb-4">
+      {/*
+        Mobile / tablette (< lg) : titre "UI/UX" / "DESIGNER" à plat sur deux lignes (même
+        traitement couleur que le desktop : UI/UX en primary-500 discret, DESIGNER en
+        secondary-100), suivi de la photo (350x497, coins arrondis) qui remonte legèrement par
+        dessus le bas de "DESIGNER" — reproduit la même idée que le desktop (la chevelure du
+        portrait passe par-dessus le bas du titre), obtenue ici en rendant le titre AVANT la
+        photo dans le DOM (donc derrière elle à l'endroit où elles se chevauchent) avec une
+        marge négative sur la photo, plutôt que le positionnement absolu utilisé en desktop.
+        Pas de badge nom sur la photo : comme sur le desktop, "Hans DOSSOU" n'apparaît pas ici
+        (le nom reste visible dans la navbar). Dans cette maquette mobile, le Hero s'arrête au
+        paragraphe — les CTA et réseaux sociaux vivent ailleurs dans la page (CTA_Band, footer),
+        donc pas dupliqués ici. Le desktop (>= lg) garde sa composition en couches, inchangée.
+      */}
+      <div className="hero-mobile px-5 lg:hidden">
+        {/*
+          Config Figma du calque de titre : Chillax Semibold 64px / line-height 65px (ratio
+          1.0156) / letter-spacing 0 — même taille pour "UI/UX" et "DESIGNER" (seule la couleur
+          les distingue, comme sur le titre desktop), fluide en vw et plafonnée à 64px.
+        */}
+        <h1 className="text-center font-display leading-[1.0156] font-semibold tracking-[0px] uppercase">
+          <span className="block text-[min(18.2857vw,64px)] text-primary-500">UI/UX</span>
+          <span className="block text-[min(18.2857vw,64px)] text-secondary-100">DESIGNER</span>
+        </h1>
 
-      {/* Mobile / tablette : titre en flux normal, au-dessus du portrait */}
-      <div className="relative mx-auto max-w-[1920px] px-6 md:px-12 lg:hidden">
-        <HeroTitle />
+        <div className="relative -mt-[4.7vw] aspect-[350/497] w-full overflow-hidden rounded-[20px]">
+          <HeroPortrait className="" />
+        </div>
+
+        <p className="hero-mobile-text mt-6 max-w-full text-justify font-sans text-[15px] leading-[22px] break-words text-primary-100 [text-wrap:pretty]">
+          Mon objectif est de vous accompagner à chaque étape de votre projet, en apportant une
+          vision créative complète — UX/UI Web &amp; Mobile, et Graphisme — pour transformer vos
+          idées en expériences digitales qui marquent durablement vos utilisateurs.
+        </p>
+
+        {/*
+          Boutons restaurés, empilés l'un sous l'autre (pas côte à côte) sur mobile. size="sm"
+          (padding plus compact que le défaut "md") pour les deux, afin qu'ils soient identiques
+          et moins larges intérieurement.
+        */}
+        <div className="mt-6 flex flex-col gap-3">
+          <GlowButton href="#contact" size="sm" className="w-full min-h-11">
+            Discuter maintenant
+          </GlowButton>
+          <GlowButton
+            href="/cv-hans-dossou.pdf"
+            download="CV-Hans-Dossou.pdf"
+            size="sm"
+            icon={<img src={iconDownload} alt="" className="size-5" />}
+            className="w-full min-h-11"
+          >
+            Télécharger mon cv
+          </GlowButton>
+        </div>
       </div>
 
       {/*
@@ -138,22 +173,7 @@ export function Hero() {
         On reproduit ça avec une couche absolue en % (fidèle aux proportions Figma) à partir de
         lg, et on repasse en flux normal empilé en dessous.
       */}
-      <div className="relative mx-auto mt-16 w-full max-w-[1920px] lg:mt-8 lg:aspect-[1920/980]">
-        {/* Mobile / tablette (< lg) : flux normal empilé */}
-        <div className="grid grid-cols-1 items-center gap-12 px-6 md:px-12 lg:hidden">
-          <div className="relative mx-auto aspect-[624/938] w-full max-w-[420px]">
-            <HeroPortrait />
-          </div>
-
-          <div className="max-w-[670px] space-y-16">
-            <HeroText />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <HeroSocialLinks />
-          </div>
-        </div>
-
+      <div className="relative mx-auto mt-16 hidden w-full max-w-[1920px] lg:mt-8 lg:block lg:aspect-[1920/980]">
         {/* Desktop (>= lg) : composition en couches, positions fidèles à Figma */}
         <div className="hidden lg:contents">
           {/*

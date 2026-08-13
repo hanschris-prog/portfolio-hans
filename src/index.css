@@ -37,8 +37,16 @@
   }
 }
 
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
+  max-width: 100%;
 }
 
 body {
@@ -46,4 +54,31 @@ body {
   color: var(--color-primary-100);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+/*
+ * Filet de sécurité responsive — section Hero mobile uniquement (fix débordement
+ * horizontal). Un seul breakpoint (768px), aucun effet au-dessus : le sous-titre
+ * "UI/UX DESIGNER" + badge "Hans DOSSOU" (positionnement/rotation, cf. Hero.tsx)
+ * n'est PAS touché ici, seuls le conteneur, le paragraphe et les CTA le sont.
+ */
+@media (max-width: 768px) {
+  .hero-section {
+    min-height: 100svh;
+  }
+
+  .hero-mobile {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .hero-mobile > * {
+    max-width: 100%;
+  }
+
+  .hero-mobile-text {
+    font-size: clamp(14px, 3.8vw, 15px);
+  }
 }

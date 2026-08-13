@@ -89,7 +89,7 @@ export function Navbar() {
             aria-expanded={isMenuOpen}
             aria-controls="mobile-nav"
             onClick={() => setIsMenuOpen((open) => !open)}
-            className="flex size-10 shrink-0 items-center justify-center rounded-full border border-primary-500 text-primary-50 md:hidden"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-primary-500 text-primary-50 md:hidden"
           >
             <svg
               viewBox="0 0 24 24"
