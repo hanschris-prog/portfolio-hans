@@ -20,13 +20,36 @@ const STRENGTHS = [
   { icon: iconSparkles, label: "Prompting IA" },
 ];
 
+/** Carte compacte icône en haut / libellé en bas, pour la grille mobile 2 colonnes (< sm). */
+function StrengthCardMobile({ item }: { item: (typeof STRENGTHS)[number] }) {
+  return (
+    <div className="flex flex-col items-center justify-center gap-3 rounded-xl bg-white p-4 text-center drop-shadow-[0px_4px_6px_rgba(0,0,0,0.05)]">
+      <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-secondary-500 bg-white">
+        <img src={item.icon} alt="" className="size-5" />
+      </span>
+      <p className="text-[13px] leading-tight text-primary-900">{item.label}</p>
+    </div>
+  );
+}
+
 export function Strengths() {
   return (
-    <section className="bg-primary-900 px-6 py-24 md:px-[167px]">
+    <section className="bg-primary-900 px-6 py-16 md:px-[167px] lg:py-24">
       <div className="mx-auto flex max-w-[1586px] flex-col gap-12">
         <h2 className="font-display text-3xl font-bold text-secondary-50 md:text-5xl">Mes points forts</h2>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {/*
+          Mobile (< sm) : pas de défilement — grille statique 2 colonnes, tout visible d'un
+          coup (les 8 premiers points forts forment 4 rangées de 2, "Prompting IA" continue
+          seul sur une 5e rangée). À partir de sm, grille classique comme avant.
+        */}
+        <div className="grid grid-cols-2 gap-3 sm:hidden">
+          {STRENGTHS.map((item) => (
+            <StrengthCardMobile key={item.label} item={item} />
+          ))}
+        </div>
+
+        <div className="hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-4">
           {STRENGTHS.map((item) => (
             <div
               key={item.label}

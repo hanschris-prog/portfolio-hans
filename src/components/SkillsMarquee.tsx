@@ -27,7 +27,7 @@ function Pill({ label }: { label: string }) {
 /** Infinite horizontally-scrolling strip of skill/tool tags. */
 export function SkillsMarquee() {
   return (
-    <div className="overflow-hidden border-y border-primary-600 bg-primary-900 py-5">
+    <div className="w-full max-w-full overflow-x-hidden border-y border-primary-600 bg-primary-900 py-5">
       <div className="flex w-max animate-marquee gap-4 hover:[animation-play-state:paused]">
         {[...SKILLS, ...SKILLS].map((skill, i) => (
           <Pill key={`${skill}-${i}`} label={skill} />

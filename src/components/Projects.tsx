@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { PROJECTS, type ProjectCategory } from "../data/projects";
+import { useEffect, useRef, useState } from "react";
+import { PROJECTS, type Project, type ProjectCategory } from "../data/projects";
 
 const FILTERS: Array<ProjectCategory | "Tout"> = [
   "Tout",
@@ -8,37 +8,69 @@ const FILTERS: Array<ProjectCategory | "Tout"> = [
   "Conception graphique",
 ];
 
+/*
+  Les projets n'ont pas encore de vraie page de destination (titres génériques,
+  même vignette placeholder — voir src/data/projects.ts). Un <a href="#"> ferait
+  juste sauter la page en haut au clic, déroutant pour un visiteur : on utilise donc
+  un <div> qui ne navigue nulle part, avec un overlay "Bientôt disponible" au survol.
+*/
+function ProjectCard({ project, className = "" }: { project: Project; className?: string }) {
+  return (
+    <div className={`group relative aspect-[499/491] overflow-hidden rounded-[20px] ${className}`}>
+      <img
+        src={project.thumbnail}
+        alt={project.title}
+        className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+      />
+      <div className="absolute inset-0 flex items-center justify-center bg-primary-900/70 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+        <span className="font-display text-sm font-medium tracking-[0.1em] text-white uppercase">
+          Bientôt disponible
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export function Projects() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("Tout");
-  const projects =
-    filter === "Tout"
-      ? PROJECTS
-      : PROJECTS.filter((p) => p.category === filter);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
+  const filterWrapperRef = useRef<HTMLDivElement>(null);
+  const projects = filter === "Tout" ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
+
+  // Ferme le menu déroulant au clic en dehors — sans ça il reste ouvert tant qu'on ne sélectionne
+  // pas explicitement une option.
+  useEffect(() => {
+    if (!isFilterOpen) return;
+    function handleClickOutside(e: MouseEvent) {
+      if (filterWrapperRef.current && !filterWrapperRef.current.contains(e.target as Node)) {
+        setIsFilterOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isFilterOpen]);
 
   return (
-    <section
-      id="projets"
-      className="rounded-t-[300px] bg-primary-900 px-6 py-24 md:px-[167px]"
-    >
+    <section id="projets" className="rounded-t-[300px] bg-primary-900 px-6 py-16 md:px-[167px] lg:py-24">
       <div className="mx-auto flex max-w-[1586px] flex-col items-center gap-14">
         <div className="flex flex-col items-center gap-8 text-center">
           <div className="space-y-3">
-            <h2 className="font-display text-3xl font-bold text-secondary-50 md:text-5xl">
-              Projets récents
-            </h2>
-            <p className="max-w-4xl text-lg text-primary-100 md:text-2xl">
-              Mon objectif est de vous accompagner à chaque étape de votre
-              projet, en apportant une vision créative complète — UX/UI Web
-              &amp; Mobile, et Graphisme.
+            <h2 className="font-display text-3xl font-bold text-secondary-50 md:text-5xl">Projets récents</h2>
+            <p className="max-w-4xl text-lg text-primary-100 max-lg:text-justify md:text-2xl">
+              Mon objectif est de vous accompagner à chaque étape de votre projet, en apportant une vision créative
+              complète — UX/UI Web &amp; Mobile, et Graphisme.
             </p>
           </div>
 
-          <div className="flex flex-wrap justify-center gap-3">
+          {/* Filtres : rangée de boutons à partir de sm — en dessous, une rangée de 4 boutons
+              passe à la ligne sur petit écran et prend trop de place ; un menu déroulant est
+              plus compact et plus lisible sur téléphone. */}
+          <div className="hidden flex-wrap justify-center gap-3 sm:flex">
             {FILTERS.map((label) => (
               <button
                 key={label}
                 onClick={() => setFilter(label)}
-                className={`rounded-lg px-5 py-2 font-display text-sm font-medium transition-colors md:text-base ${
+                className={`rounded-lg px-5 py-3 font-display text-sm font-medium transition-colors md:text-base ${
                   filter === label
                     ? "bg-primary-600 text-white"
                     : "bg-primary-600/40 text-primary-100 hover:bg-primary-600/70"
@@ -48,31 +80,82 @@ export function Projects() {
               </button>
             ))}
           </div>
+
+          {/*
+            Menu déroulant maison plutôt qu'un <select> natif : sur mobile, la liste d'options
+            d'un <select> est dimensionnée par le navigateur/l'OS selon l'option la plus longue
+            ("Conception d'applications"), pas par notre CSS — elle débordait de l'écran. Ici la
+            largeur du panneau est garantie par `inset-x-0` sur le wrapper `relative`.
+          */}
+          <div ref={filterWrapperRef} className="relative w-full max-w-xs sm:hidden">
+            <button
+              type="button"
+              onClick={() => setIsFilterOpen((open) => !open)}
+              aria-haspopup="listbox"
+              aria-expanded={isFilterOpen}
+              className="flex h-11 w-full items-center justify-between rounded-lg bg-primary-600 px-5 font-display text-sm font-medium text-white"
+            >
+              {filter}
+              <svg
+                aria-hidden
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.75}
+                className={`size-4 shrink-0 transition-transform ${isFilterOpen ? "rotate-180" : ""}`}
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M5 7.5l5 5 5-5" />
+              </svg>
+            </button>
+
+            {isFilterOpen && (
+              <ul
+                role="listbox"
+                aria-label="Filtrer les projets par catégorie"
+                className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-lg border border-primary-500 bg-primary-600 shadow-xl"
+              >
+                {/*
+                  "bg-primary-800" n'existe pas dans les tokens de couleur (@theme n'en définit
+                  que 50/100/400/500/600/900) — la classe ne générait donc aucune règle, le panneau
+                  se retrouvait sans fond et devenait invisible sur le bg-primary-900 de la section.
+                  bg-primary-600 (existant, déjà utilisé pour les filtres desktop) le rend visible ;
+                  l'item sélectionné passe donc à bg-primary-500 pour rester distinct du panneau.
+                */}
+                {FILTERS.map((label) => (
+                  <li key={label} role="option" aria-selected={filter === label}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFilter(label);
+                        setIsFilterOpen(false);
+                      }}
+                      className={`block w-full px-5 py-3 text-left font-display text-sm transition-colors ${
+                        filter === label
+                          ? "bg-primary-500 text-white"
+                          : "text-primary-100 hover:bg-primary-500/40"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
 
-        <div className="grid w-full grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {/*
-            Les projets n'ont pas encore de vraie page de destination (titres génériques,
-            même vignette placeholder — voir src/data/projects.ts). Un <a href="#"> ferait
-            juste sauter la page en haut au clic, déroutant pour un visiteur : on utilise donc
-            un <div> qui ne navigue nulle part, avec un overlay "Bientôt disponible" au survol.
-          */}
+        {/*
+          Mobile (< sm) : slider horizontal à défilement/snap, pour éviter d'empiler les 6
+          cartes verticalement et allonger excessivement la page sur petit écran. À partir de
+          sm, grille classique comme avant.
+        */}
+        <div className="-mx-6 flex w-[calc(100%+3rem)] snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 sm:mx-0 sm:grid sm:w-full sm:snap-none sm:grid-cols-2 sm:gap-8 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
           {projects.map((project) => (
-            <div
+            <ProjectCard
               key={project.id}
-              className="group relative block aspect-[499/491] overflow-hidden rounded-[20px]"
-            >
-              <img
-                src={project.thumbnail}
-                alt={project.title}
-                className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 flex items-center justify-center bg-primary-900/70 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-                <span className="font-display text-sm font-medium tracking-[0.1em] text-white uppercase">
-                  Bientôt disponible
-                </span>
-              </div>
-            </div>
+              project={project}
+              className="w-[78vw] shrink-0 snap-center sm:w-auto sm:shrink sm:snap-align-none"
+            />
           ))}
         </div>
       </div>
