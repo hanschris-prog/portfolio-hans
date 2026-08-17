@@ -9,10 +9,10 @@ const FILTERS: Array<ProjectCategory | "Tout"> = [
 ];
 
 /*
-  Les projets n'ont pas encore de vraie page de destination (titres génériques,
-  même vignette placeholder — voir src/data/projects.ts). Un <a href="#"> ferait
-  juste sauter la page en haut au clic, déroutant pour un visiteur : on utilise donc
-  un <div> qui ne navigue nulle part, avec un overlay "Bientôt disponible" au survol.
+  Les projets ont maintenant de vrais visuels (voir src/data/projects.ts), mais pas encore de
+  page de destination individuelle. Un <a href="#"> ferait juste sauter la page en haut au clic,
+  déroutant pour un visiteur : on garde donc un <div> qui ne navigue nulle part, avec un overlay
+  au survol qui révèle le titre, le sous-titre et la catégorie du projet.
 */
 function ProjectCard({ project, className = "" }: { project: Project; className?: string }) {
   return (
@@ -22,9 +22,20 @@ function ProjectCard({ project, className = "" }: { project: Project; className?
         alt={project.title}
         className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
       />
-      <div className="absolute inset-0 flex items-center justify-center bg-primary-900/70 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-        <span className="font-display text-sm font-medium tracking-[0.1em] text-white uppercase">
-          Bientôt disponible
+      {/*
+        Sur mobile il n'y a pas de vrai :hover — le survol ne se déclenche jamais au toucher, donc
+        l'overlay restait invisible en permanence. On l'affiche par défaut sous sm, et on repasse
+        au comportement "révélé au survol" à partir de sm où la souris rend le hover pertinent.
+        Le dégradé est aussi plus léger sous sm (photo visible en permanence, pas juste au survol) :
+        à partir de sm il redevient plus sombre, comme avant, puisqu'il n'apparaît qu'au survol.
+      */}
+      <div className="absolute inset-0 flex flex-col justify-end gap-3 bg-gradient-to-t from-primary-900/70 via-primary-900/35 to-transparent p-6 opacity-100 transition-opacity duration-300 sm:from-primary-900 sm:via-primary-900/75 sm:opacity-0 sm:group-hover:opacity-100">
+        <div className="space-y-1">
+          <p className="font-display text-xl leading-tight font-bold text-white md:text-2xl">{project.title}</p>
+          <p className="text-base text-primary-100 md:text-lg">{project.subtitle}</p>
+        </div>
+        <span className="w-fit rounded-full bg-white px-4 py-1.5 font-display text-sm font-medium text-primary-900">
+          {project.category}
         </span>
       </div>
     </div>

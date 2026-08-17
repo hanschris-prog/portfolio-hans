@@ -15,7 +15,7 @@ function StarRating({ count = 5 }: { count?: number }) {
 
 function TestimonialCard({ name, role, location, quote, avatar }: (typeof TESTIMONIALS)[number]) {
   return (
-    <figure className="relative flex h-[361px] w-[378px] max-w-full flex-col gap-3 rounded-[40px] bg-white p-6 text-text-500 shadow-xl">
+    <figure className="relative flex min-h-[361px] w-[378px] max-w-full flex-col gap-3 rounded-[40px] bg-white p-6 text-text-500 shadow-xl">
       <div className="flex items-center gap-3.5">
         <img src={avatar} alt="" className="size-20 shrink-0 rounded-full object-cover" />
         <figcaption className="flex flex-col gap-1">
@@ -32,7 +32,7 @@ function TestimonialCard({ name, role, location, quote, avatar }: (typeof TESTIM
 
 function PlaceholderCard() {
   return (
-    <div className="flex h-[361px] w-[378px] max-w-full flex-col items-center justify-center gap-2 rounded-[40px] border-2 border-dashed border-primary-400 p-6 text-center text-primary-100/60">
+    <div className="flex min-h-[361px] w-[378px] max-w-full flex-col items-center justify-center gap-2 rounded-[40px] border-2 border-dashed border-primary-400 p-6 text-center text-primary-100/60">
       <p className="text-sm">Témoignage à venir</p>
     </div>
   );

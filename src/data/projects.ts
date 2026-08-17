@@ -1,21 +1,45 @@
-import projectThumb from "../assets/figma/project-thumb-default.png";
+import thumbNonvi from "../assets/projects/project-nonvi.webp";
+import thumbAfrikaTalents from "../assets/projects/project-afrika-talents.webp";
+import thumbAgora from "../assets/projects/project-agora.webp";
+import thumbGrandPublic from "../assets/projects/project-grand-public.webp";
 
 export type ProjectCategory = "UI/UX" | "Conception d'applications" | "Conception graphique";
 
 export type Project = {
   id: string;
   title: string;
+  subtitle: string;
   category: ProjectCategory;
   thumbnail: string;
 };
 
-// The Figma source reuses one placeholder thumbnail for all 6 project slots —
-// swap `thumbnail` for real case-study images as they're ready.
 export const PROJECTS: Project[] = [
-  { id: "p1", title: "Projet 1", category: "UI/UX", thumbnail: projectThumb },
-  { id: "p2", title: "Projet 2", category: "Conception d'applications", thumbnail: projectThumb },
-  { id: "p3", title: "Projet 3", category: "Conception graphique", thumbnail: projectThumb },
-  { id: "p4", title: "Projet 4", category: "UI/UX", thumbnail: projectThumb },
-  { id: "p5", title: "Projet 5", category: "Conception d'applications", thumbnail: projectThumb },
-  { id: "p6", title: "Projet 6", category: "Conception graphique", thumbnail: projectThumb },
+  {
+    id: "nonvi",
+    title: "Projet Nonvi Voyage",
+    subtitle: "Plateforme de réservation",
+    category: "UI/UX",
+    thumbnail: thumbNonvi,
+  },
+  {
+    id: "afrika-talents",
+    title: "Projet Afrika Talents",
+    subtitle: "Plateforme de recrutement",
+    category: "UI/UX",
+    thumbnail: thumbAfrikaTalents,
+  },
+  {
+    id: "agora",
+    title: "Projet Agora",
+    subtitle: "Réservation d'espaces & équipements",
+    category: "UI/UX",
+    thumbnail: thumbAgora,
+  },
+  {
+    id: "grand-public",
+    title: "Projet Grand Public",
+    subtitle: "Application mobile multimédia",
+    category: "Conception d'applications",
+    thumbnail: thumbGrandPublic,
+  },
 ];
