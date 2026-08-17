@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { TESTIMONIALS } from "../data/testimonials";
 
 function StarRating({ count = 5 }: { count?: number }) {
@@ -45,10 +45,9 @@ function PlaceholderCard() {
  * cartes variable) donc via des custom properties CSS plutôt qu'une classe Tailwind arbitraire
  * (dont la valeur ne serait connue qu'à l'exécution, donc jamais générée au build).
  *
- * La rotation elle-même n'est appliquée qu'à partir de `sm:` (cf. classe sur le wrapper) : sur
- * mobile, les cartes empilées verticalement à `max-w-full` débordaient de l'écran une fois
- * pivotées — la boîte englobante d'un élément quasi plein écran tourné devient plus large que
- * l'écran lui-même, même quand l'élément non tourné tenait dedans.
+ * Cette pile n'est utilisée qu'à partir de `sm:` — sur mobile, on bascule sur un carrousel
+ * horizontal à scroll-snap (une carte à la fois, cf. plus bas), la pile pivotée n'y ayant pas
+ * sa place.
  */
 function getStackStyle(index: number, total: number): CSSProperties {
   const mid = (total - 1) / 2;
@@ -65,19 +64,55 @@ function getStackStyle(index: number, total: number): CSSProperties {
 export function Testimonials() {
   const missingSlots = Math.max(0, 3 - TESTIMONIALS.length);
   const totalCards = TESTIMONIALS.length + missingSlots;
-  const activeDot = Math.floor((totalCards - 1) / 2);
+  const activeDot = Math.floor((totalCards - 1) / 2); // pile desktop : point central, décoratif
+
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [mobileActive, setMobileActive] = useState(0);
+
+  // Mobile : suit la carte réellement visible dans le carrousel horizontal à scroll-snap
+  // pour que les points de pagination reflètent la position de scroll, pas une valeur figée.
+  useEffect(() => {
+    const container = scrollRef.current;
+    if (!container) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const mostVisible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (!mostVisible) return;
+        const index = Number((mostVisible.target as HTMLElement).dataset.index);
+        if (!Number.isNaN(index)) setMobileActive(index);
+      },
+      { root: container, threshold: 0.6 },
+    );
+
+    cardRefs.current.forEach((card) => card && observer.observe(card));
+    return () => observer.disconnect();
+  }, []);
+
+  const scrollToCard = (index: number) => {
+    cardRefs.current[index]?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
+
+  const mobileItems = [
+    ...TESTIMONIALS.map((t) => <TestimonialCard key={t.name} {...t} />),
+    ...Array.from({ length: missingSlots }).map((_, i) => <PlaceholderCard key={`placeholder-${i}`} />),
+  ];
 
   return (
     <section className="bg-primary-900 px-6 py-16 md:px-[170px] lg:py-24">
       <div className="mx-auto flex w-full max-w-[1600px] flex-col items-center gap-14">
         <h2 className="w-full font-display text-3xl font-semibold text-secondary-50 md:text-5xl">Témoignages</h2>
 
-        <div className="flex w-full flex-col items-center gap-6">
-          <div className="flex w-full flex-wrap items-center justify-center gap-8 py-6 sm:flex-nowrap">
+        {/* Desktop / tablette : pile éventail statique */}
+        <div className="hidden w-full flex-col items-center gap-6 sm:flex">
+          <div className="flex w-full flex-nowrap items-center justify-center gap-8 py-6">
             {TESTIMONIALS.map((t, i) => (
               <div
                 key={t.name}
-                className="min-w-0 sm:[transform:rotate(var(--card-rotate))_translateY(var(--card-translate-y))]"
+                className="min-w-0 [transform:rotate(var(--card-rotate))_translateY(var(--card-translate-y))]"
                 style={getStackStyle(i, totalCards)}
               >
                 <TestimonialCard {...t} />
@@ -86,7 +121,7 @@ export function Testimonials() {
             {Array.from({ length: missingSlots }).map((_, i) => (
               <div
                 key={i}
-                className="min-w-0 sm:[transform:rotate(var(--card-rotate))_translateY(var(--card-translate-y))]"
+                className="min-w-0 [transform:rotate(var(--card-rotate))_translateY(var(--card-translate-y))]"
                 style={getStackStyle(TESTIMONIALS.length + i, totalCards)}
               >
                 <PlaceholderCard />
@@ -94,13 +129,47 @@ export function Testimonials() {
             ))}
           </div>
 
-          {/* Points de pagination — décoratifs, un par carte affichée (comme sur la maquette). */}
           <div className="flex items-center gap-2" aria-hidden>
             {Array.from({ length: totalCards }).map((_, i) => (
               <span
                 key={i}
                 className={`h-1.5 rounded-full transition-all ${
                   i === activeDot ? "w-6 bg-secondary-400" : "w-1.5 bg-primary-400"
+                }`}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Mobile : carrousel horizontal à scroll-snap, une carte à la fois */}
+        <div className="flex w-full flex-col items-center gap-6 sm:hidden">
+          <div
+            ref={scrollRef}
+            className="flex w-full snap-x snap-mandatory items-stretch gap-6 overflow-x-auto overscroll-x-contain scroll-smooth py-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {mobileItems.map((item, i) => (
+              <div
+                key={i}
+                ref={(el) => {
+                  cardRefs.current[i] = el;
+                }}
+                data-index={i}
+                className="flex w-full shrink-0 snap-center justify-center"
+              >
+                {item}
+              </div>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2">
+            {Array.from({ length: totalCards }).map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Voir le témoignage ${i + 1}`}
+                onClick={() => scrollToCard(i)}
+                className={`h-1.5 rounded-full transition-all ${
+                  i === mobileActive ? "w-6 bg-secondary-400" : "w-1.5 bg-primary-400"
                 }`}
               />
             ))}
