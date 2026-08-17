@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import { PROJECTS, type Project, type ProjectCategory } from "../data/projects";
 
 const FILTERS: Array<ProjectCategory | "Tout"> = [
@@ -14,9 +14,23 @@ const FILTERS: Array<ProjectCategory | "Tout"> = [
   déroutant pour un visiteur : on garde donc un <div> qui ne navigue nulle part, avec un overlay
   au survol qui révèle le titre, le sous-titre et la catégorie du projet.
 */
-function ProjectCard({ project, className = "" }: { project: Project; className?: string }) {
+function ProjectCard({
+  project,
+  className = "",
+  ref,
+  dataIndex,
+}: {
+  project: Project;
+  className?: string;
+  ref?: Ref<HTMLDivElement>;
+  dataIndex?: number;
+}) {
   return (
-    <div className={`group relative aspect-[499/491] overflow-hidden rounded-[20px] ${className}`}>
+    <div
+      ref={ref}
+      data-index={dataIndex}
+      className={`group relative aspect-[499/491] overflow-hidden rounded-[20px] ${className}`}
+    >
       <img
         src={project.thumbnail}
         alt={project.title}
@@ -48,6 +62,10 @@ export function Projects() {
   const filterWrapperRef = useRef<HTMLDivElement>(null);
   const projects = filter === "Tout" ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const [mobileActive, setMobileActive] = useState(0);
+
   // Ferme le menu déroulant au clic en dehors — sans ça il reste ouvert tant qu'on ne sélectionne
   // pas explicitement une option.
   useEffect(() => {
@@ -60,6 +78,34 @@ export function Projects() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isFilterOpen]);
+
+  // Mobile : suit la carte réellement visible dans le carrousel horizontal à scroll-snap (même
+  // principe que pour les témoignages) pour que les points de pagination reflètent la position de
+  // scroll. Se relance à chaque changement de filtre puisque la liste de cartes change.
+  useEffect(() => {
+    setMobileActive(0);
+    const container = scrollRef.current;
+    if (!container) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const mostVisible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (!mostVisible) return;
+        const index = Number((mostVisible.target as HTMLElement).dataset.index);
+        if (!Number.isNaN(index)) setMobileActive(index);
+      },
+      { root: container, threshold: 0.6 },
+    );
+
+    cardRefs.current.forEach((card) => card && observer.observe(card));
+    return () => observer.disconnect();
+  }, [projects]);
+
+  const scrollToCard = (index: number) => {
+    cardRefs.current[index]?.scrollIntoView({ behavior: "smooth", block: "center" });
+  };
 
   return (
     <section id="projets" className="rounded-t-[300px] bg-primary-900 px-6 py-16 md:px-[167px] lg:py-24">
@@ -158,16 +204,40 @@ export function Projects() {
         {/*
           Mobile (< sm) : slider horizontal à défilement/snap, pour éviter d'empiler les 6
           cartes verticalement et allonger excessivement la page sur petit écran. À partir de
-          sm, grille classique comme avant.
+          sm, grille classique comme avant. La scrollbar native est masquée au profit des points
+          de pagination ci-dessous (même pattern que le carrousel de témoignages).
         */}
-        <div className="-mx-6 flex w-[calc(100%+3rem)] snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 sm:mx-0 sm:grid sm:w-full sm:snap-none sm:grid-cols-2 sm:gap-8 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3">
-          {projects.map((project) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              className="w-[78vw] shrink-0 snap-center sm:w-auto sm:shrink sm:snap-align-none"
-            />
-          ))}
+        <div className="flex w-full flex-col items-center gap-6">
+          <div
+            ref={scrollRef}
+            className="-mx-6 flex w-[calc(100%+3rem)] snap-x snap-mandatory gap-4 overflow-x-auto px-6 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:w-full sm:snap-none sm:grid-cols-2 sm:gap-8 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3"
+          >
+            {projects.map((project, i) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                dataIndex={i}
+                ref={(el) => {
+                  cardRefs.current[i] = el;
+                }}
+                className="w-[78vw] shrink-0 snap-center sm:w-auto sm:shrink sm:snap-align-none"
+              />
+            ))}
+          </div>
+
+          <div className="flex items-center gap-2 sm:hidden">
+            {projects.map((project, i) => (
+              <button
+                key={project.id}
+                type="button"
+                aria-label={`Voir le projet ${i + 1}`}
+                onClick={() => scrollToCard(i)}
+                className={`h-1.5 rounded-full transition-all ${
+                  i === mobileActive ? "w-6 bg-secondary-400" : "w-1.5 bg-primary-400"
+                }`}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </section>
