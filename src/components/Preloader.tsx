@@ -2,7 +2,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 
 const NAME = "HANS DOSSOU";
-const TYPING_SPEED = 80; // ms par caractère, façon machine à écrire (même principe que Typewriter.tsx)
+const TYPING_SPEED = 60; // ms par caractère, façon machine à écrire (même principe que Typewriter.tsx)
 const COUNT_DURATION = 1500; // ms, durée du compteur 0→100%
 const EXIT_DELAY = 250; // ms, pause après les 100% avant de lancer la sortie
 const EXIT_DURATION = 500; // ms, fondu de sortie de l'overlay
