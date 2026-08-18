@@ -30,6 +30,8 @@ export const PROJECTS: Project[] = [
     subtitle: "Plateforme de recrutement",
     category: "UI/UX",
     thumbnail: thumbAfrikaTalents,
+    prototypeUrl:
+      "https://www.figma.com/proto/Vpk1VLhTO4WD29u9vQ2nla/AFRICA_?page-id=554%3A2454&node-id=7401-45889&viewport=2916%2C5771%2C0.29&t=NmWpxRlRDpTRlEjx-1&scaling=scale-down-width&content-scaling=fixed&starting-point-node-id=7401%3A45889",
   },
   {
     id: "agora",

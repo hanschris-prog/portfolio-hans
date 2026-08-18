@@ -24,9 +24,9 @@ export type Project = {
 };
 ```
 
-Nonvi Voyage, Grand Public et Agora reçoivent une valeur pour
-`prototypeUrl`. Afrika Talents n'a pas ce champ — pas de prototype
-public pour l'instant, donc pas de bouton affiché pour lui.
+Les 4 projets (Nonvi Voyage, Afrika Talents, Agora, Grand Public) ont
+maintenant une valeur pour `prototypeUrl` — le champ reste optionnel
+pour un futur projet sans prototype public.
 
 ## UI
 
@@ -57,10 +57,24 @@ permanence sur mobile puisque l'overlay y est déjà toujours affiché
   anneau de focus visible au clavier (`focus-visible:outline` ou
   équivalent Tailwind) puisque c'est un lien cliquable indépendant.
 
+## Zone de tap élargie sur mobile
+
+Sur mobile, viser précisément l'icône au doigt est peu confortable :
+toute la carte mène donc aussi au prototype. Un second `<a>` plein
+cadre (`absolute inset-0`), frère de l'icône plutôt qu'à l'intérieur
+de l'overlay, retiré du DOM à partir de `sm` (`sm:hidden`) puisque le
+clic y reste volontairement limité à l'icône révélée au survol.
+
+- `z-0`, sous l'icône (`z-10`) : l'icône garde sa propre cible de tap
+  au lieu d'être recouverte — les deux mènent à la même URL, donc
+  peu importe lequel des deux reçoit le tap.
+- `aria-hidden="true"` et `tabIndex={-1}` : l'icône ci-dessus est déjà
+  le lien accessible équivalent (même `aria-label`) ; ce calque ne
+  fait qu'agrandir la zone de tap tactile, il n'est pas dupliqué au
+  clavier ni pour un lecteur d'écran.
+
 ## Hors périmètre
 
-- Pas de bouton pour Afrika Talents — champ optionnel, rien à
-  afficher tant qu'il n'a pas de `prototypeUrl`.
 - Pas de changement au comportement de survol existant (titre/
   sous-titre/badge dans l'overlay) — le bouton suit la même règle de
   visibilité qu'eux, il n'a pas de logique séparée.

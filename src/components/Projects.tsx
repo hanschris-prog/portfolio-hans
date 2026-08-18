@@ -77,8 +77,10 @@ function ProjectCard({
 
           {/*
             À l'intérieur du panneau d'overlay (pas un frère indépendant) pour hériter de la même
-            opacité : révélé au survol à partir de sm, visible en permanence sur mobile puisque
-            l'overlay l'est déjà (pas de :hover tactile).
+            opacité : révélé au survol à partir de sm, toujours visible sur mobile. z-10 pour
+            rester cliquable au-dessus du lien plein-carte ajouté plus bas (z-0) qui couvre le
+            reste de la carte sur mobile — l'icône garde sa propre cible de tap, cohérente avec le
+            reste de la carte qui mène au même endroit.
           */}
           {project.prototypeUrl && (
             <a
@@ -96,6 +98,25 @@ function ProjectCard({
             </a>
           )}
         </div>
+
+        {/*
+          Sur mobile, toute la carte mène aussi au prototype (pas seulement la petite icône, trop
+          précise à viser au doigt) : lien plein cadre, retiré du DOM à partir de sm (`sm:hidden`)
+          où le clic reste volontairement limité à l'icône révélée au survol. z-0, sous l'icône
+          (z-10), pour que celle-ci garde sa propre cible de tap plutôt que d'être recouverte.
+          aria-hidden + tabIndex -1 : l'icône ci-dessus est déjà le lien accessible équivalent, ce
+          calque plein cadre ne fait qu'agrandir la zone de tap au doigt, pas doublon au clavier/lecteur d'écran.
+        */}
+        {project.prototypeUrl && (
+          <a
+            href={project.prototypeUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-hidden="true"
+            tabIndex={-1}
+            className="absolute inset-0 z-0 sm:hidden"
+          />
+        )}
       </motion.div>
     </div>
   );
