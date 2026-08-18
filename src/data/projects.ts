@@ -11,6 +11,7 @@ export type Project = {
   subtitle: string;
   category: ProjectCategory;
   thumbnail: string;
+  prototypeUrl?: string;
 };
 
 export const PROJECTS: Project[] = [
@@ -20,6 +21,8 @@ export const PROJECTS: Project[] = [
     subtitle: "Plateforme de réservation",
     category: "UI/UX",
     thumbnail: thumbNonvi,
+    prototypeUrl:
+      "https://www.figma.com/proto/OuzMbW9Sl9VGwQyGg5LfU4/Nonvi-voyage?node-id=5-112&starting-point-node-id=5%3A112&scaling=scale-down-width&content-scaling=fixed&t=UvcLFBtwJdsUq33i-1",
   },
   {
     id: "afrika-talents",
@@ -41,5 +44,7 @@ export const PROJECTS: Project[] = [
     subtitle: "Application mobile multimédia",
     category: "Conception d'applications",
     thumbnail: thumbGrandPublic,
+    prototypeUrl:
+      "https://www.figma.com/proto/b6i1nr3HAQsae1Amtd46KM/Grand-public-RFT?node-id=3-9&starting-point-node-id=3%3A4&t=msZXctNacrpKcogj-1",
   },
 ];
