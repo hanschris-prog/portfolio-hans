@@ -80,11 +80,14 @@ export function Navbar() {
               }`}
             >
               {link.label}
+              {/*
+                Centrage par marge négative fixe (-ml-[3px], moitié des 6px de size-1.5), pas
+                par `-translate-x-1/2` : `layoutId` pilote sa propre animation de position via un
+                `transform` inline (projection de layout Motion), qui écraserait un `transform`
+                de centrage posé en classe CSS sur le même élément.
+              */}
               {activeHref === link.href && (
-                <ActiveDot
-                  layoutId="nav-active-dot-desktop"
-                  className="absolute -bottom-2 left-1/2 -translate-x-1/2"
-                />
+                <ActiveDot layoutId="nav-active-dot-desktop" className="absolute -bottom-2 left-1/2 -ml-[3px]" />
               )}
             </a>
           ))}

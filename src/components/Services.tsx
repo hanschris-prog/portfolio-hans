@@ -41,12 +41,19 @@ function ServiceRow({ service, index }: { service: (typeof SERVICES)[number]; in
 }
 
 export function Services() {
+  const { ref: titleRef, isVisible: titleVisible } = useInView<HTMLHeadingElement>({ threshold: 0.3 });
+
   return (
     <section id="services" className="bg-primary-900 px-6 py-16 md:px-[153px] lg:py-24">
       <div className="mx-auto flex max-w-[1600px] flex-col gap-16">
-        <h2 className="font-display text-3xl font-semibold text-secondary-50 md:text-5xl">Mes services</h2>
+        <h2
+          ref={titleRef}
+          className={`reveal font-display text-3xl font-semibold text-secondary-50 md:text-5xl ${titleVisible ? "is-visible" : ""}`}
+        >
+          Mes services
+        </h2>
 
-        <div className="flex flex-col gap-px overflow-hidden rounded-xl">
+        <div className="flex flex-col gap-2 overflow-hidden rounded-xl">
           {SERVICES.map((service, i) => (
             <ServiceRow key={service.number} service={service} index={i} />
           ))}

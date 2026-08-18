@@ -102,6 +102,7 @@ function ProjectCard({
 }
 
 export function Projects() {
+  const { ref: titleRef, isVisible: titleVisible } = useInView<HTMLDivElement>({ threshold: 0.3 });
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("Tout");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const filterWrapperRef = useRef<HTMLDivElement>(null);
@@ -156,7 +157,7 @@ export function Projects() {
     <section id="projets" className="rounded-t-[300px] bg-primary-900 px-6 py-16 md:px-[167px] lg:py-24">
       <div className="mx-auto flex max-w-[1586px] flex-col items-center gap-14">
         <div className="flex flex-col items-center gap-8 text-center">
-          <div className="space-y-3">
+          <div ref={titleRef} className={`reveal space-y-3 ${titleVisible ? "is-visible" : ""}`}>
             <h2 className="font-display text-3xl font-bold text-secondary-50 md:text-5xl">Projets récents</h2>
             <p className="max-w-4xl text-lg text-primary-100 max-lg:text-justify md:text-2xl">
               Mon objectif est de vous accompagner à chaque étape de votre projet, en apportant une vision créative

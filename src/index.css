@@ -77,6 +77,14 @@ body {
   max-width: 100%;
 }
 
+/* Curseur natif masqué uniquement une fois le curseur personnalisé confirmé actif (desktop,
+   sans prefers-reduced-motion) — cf. CustomCursor.tsx. Jamais en CSS pur : si le composant ne
+   se monte pas pour une raison ou une autre, le curseur natif reste disponible par défaut. */
+body.custom-cursor-active,
+body.custom-cursor-active * {
+  cursor: none;
+}
+
 /*
  * Utilisateurs ayant activé "Réduire les animations" au niveau système : toutes les durées
  * d'animation/transition CSS s'écrasent à quasi-zéro, donc le contenu apparaît directement au

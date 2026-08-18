@@ -1,4 +1,5 @@
-import type { ReactNode } from "react";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { type MouseEvent, type ReactNode } from "react";
 
 type GlowButtonProps = {
   children: ReactNode;
@@ -36,6 +37,29 @@ export function GlowButton({
   const sizing = size === "md" ? "gap-2 px-6 py-3.5 text-base" : "gap-1.5 px-4 py-3 text-sm";
   const classes = `group relative flex items-center justify-center ${sizing} shrink-0 overflow-hidden rounded-full bg-primary-600 font-medium text-white shadow-[0px_8px_16px_0px_rgba(0,0,0,0.25)] transition-transform duration-200 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 ${className}`;
 
+  // Effet "magnétique" (façon sites Awwards) : le bouton suit légèrement le curseur à proximité.
+  // Porté par un motion.span WRAPPER, pas par le <a>/<button> lui-même : ce dernier a déjà un
+  // hover:-translate-y-0.5 (transform CSS via :hover) — lui appliquer aussi le transform de
+  // Motion en inline style écraserait ce hover existant (même conflit que Motion vs classes CSS
+  // rencontré ailleurs sur le site). Le wrapper reprend "w-full" du `className` appelant quand
+  // présent, pour que les boutons pleine largeur (mobile) restent pleine largeur.
+  const reduceMotion = useReducedMotion();
+  const magnetX = useMotionValue(0);
+  const magnetY = useMotionValue(0);
+  const springX = useSpring(magnetX, { stiffness: 200, damping: 15, mass: 0.4 });
+  const springY = useSpring(magnetY, { stiffness: 200, damping: 15, mass: 0.4 });
+
+  function handleMagnetMove(e: MouseEvent<HTMLSpanElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    magnetX.set((e.clientX - (rect.left + rect.width / 2)) * 0.3);
+    magnetY.set((e.clientY - (rect.top + rect.height / 2)) * 0.3);
+  }
+
+  function handleMagnetLeave() {
+    magnetX.set(0);
+    magnetY.set(0);
+  }
+
   const content = (
     <>
       <span
@@ -55,17 +79,28 @@ export function GlowButton({
     </>
   );
 
-  if (type) {
-    return (
-      <button type={type} disabled={disabled} className={classes}>
-        {content}
-      </button>
-    );
-  }
-
-  return (
+  const button = type ? (
+    <button type={type} disabled={disabled} className={classes}>
+      {content}
+    </button>
+  ) : (
     <a href={href ?? "#"} download={download} className={classes}>
       {content}
     </a>
+  );
+
+  // Sous prefers-reduced-motion, pas de wrapper du tout : le bouton reste exactement l'élément
+  // d'origine, aucune surface supplémentaire à gérer.
+  if (reduceMotion) return button;
+
+  return (
+    <motion.span
+      className={`inline-block ${className.includes("w-full") ? "w-full" : ""}`}
+      style={{ x: springX, y: springY }}
+      onMouseMove={handleMagnetMove}
+      onMouseLeave={handleMagnetLeave}
+    >
+      {button}
+    </motion.span>
   );
 }

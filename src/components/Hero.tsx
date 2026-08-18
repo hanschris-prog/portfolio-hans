@@ -1,4 +1,5 @@
-import { motion, useReducedMotion, type Variants } from "motion/react";
+import { motion, useReducedMotion, useScroll, useTransform, type Variants } from "motion/react";
+import { useRef } from "react";
 import heroPortrait from "../assets/figma/hero-portrait.png";
 import iconDownload from "../assets/figma/icon-download.svg";
 import iconFacebook from "../assets/figma/icon-facebook.svg";
@@ -142,8 +143,18 @@ export function Hero() {
   const item = useRevealVariants();
   const wordmarkItem = useRevealVariants(0.1); // filigrane décoratif, reste à opacité 10% une fois révélé
 
+  // Léger parallax du portrait desktop pendant le scroll dans le Hero (profondeur, façon
+  // Awwards) — quelques dizaines de pixels de course maximum. Porté par une COUCHE
+  // supplémentaire, distincte du wrapper d'entrée (variants={item}, qui anime déjà `y`) et du
+  // wrapper de centrage horizontal (classe Tailwind `lg:-translate-x-1/2`, un `transform` CSS
+  // que Motion écraserait s'il portait aussi l'animation) : trois responsabilités, trois nœuds.
+  const sectionRef = useRef<HTMLElement>(null);
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
+  const portraitParallaxY = useTransform(scrollYProgress, [0, 1], [0, 40]);
+
   return (
-    <section className="hero-section relative overflow-hidden pb-16 pt-24 md:pt-40 lg:pt-16 lg:pb-4">
+    <section ref={sectionRef} className="hero-section relative overflow-hidden pb-16 pt-24 md:pt-40 lg:pt-16 lg:pb-4">
       {/*
         Mobile / tablette (< lg) : titre "UI/UX" / "DESIGNER" à plat sur deux lignes (même
         traitement couleur que le desktop : UI/UX en primary-500 discret, DESIGNER en
@@ -267,12 +278,13 @@ export function Hero() {
             ("Construire") déborde légèrement sur la zone du portrait à certaines largeurs
             d'écran, il doit donc passer PAR-DESSUS l'image, pas être masqué par elle.
           */}
-          <motion.div
-            variants={item}
-            className="aspect-[624/938] lg:absolute lg:bottom-0 lg:left-[calc(50%+4px)] lg:w-[32.5%] lg:-translate-x-1/2"
-          >
-            <HeroPortrait />
-          </motion.div>
+          <div className="aspect-[624/938] lg:absolute lg:bottom-0 lg:left-[calc(50%+4px)] lg:w-[32.5%] lg:-translate-x-1/2">
+            <motion.div variants={item} className="size-full">
+              <motion.div style={reduceMotion ? undefined : { y: portraitParallaxY }} className="size-full">
+                <HeroPortrait />
+              </motion.div>
+            </motion.div>
+          </div>
 
           <motion.div
             variants={item}

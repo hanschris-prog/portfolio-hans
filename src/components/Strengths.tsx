@@ -63,10 +63,17 @@ function StrengthCard({ item, index }: { item: (typeof STRENGTHS)[number]; index
 }
 
 export function Strengths() {
+  const { ref: titleRef, isVisible: titleVisible } = useInView<HTMLHeadingElement>({ threshold: 0.3 });
+
   return (
     <section className="bg-primary-900 px-6 py-16 md:px-[167px] lg:py-24">
       <div className="mx-auto flex max-w-[1586px] flex-col gap-12">
-        <h2 className="font-display text-3xl font-bold text-secondary-50 md:text-5xl">Mes points forts</h2>
+        <h2
+          ref={titleRef}
+          className={`reveal font-display text-3xl font-bold text-secondary-50 md:text-5xl ${titleVisible ? "is-visible" : ""}`}
+        >
+          Mes points forts
+        </h2>
 
         {/*
           Mobile (< sm) : pas de défilement — grille statique 2 colonnes, tout visible d'un
