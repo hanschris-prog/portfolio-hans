@@ -68,7 +68,10 @@ export function Testimonials() {
   // ajouter un second transform de reveal par carte l'écraserait.
   const { ref: revealRef, isVisible } = useInView<HTMLDivElement>({ threshold: 0.1 });
 
-  const missingSlots = Math.max(0, 3 - TESTIMONIALS.length);
+  // Emplacement "carte à venir" désactivé pour l'instant : on masque la 3e place tant qu'il
+  // n'y a que 2 témoignages réels. Dès qu'un 3e sera ajouté à TESTIMONIALS, il prendra sa place
+  // naturellement (repasser à `Math.max(0, 3 - TESTIMONIALS.length)` pour réafficher un espace réservé).
+  const missingSlots = 0;
   const totalCards = TESTIMONIALS.length + missingSlots;
   const activeDot = Math.floor((totalCards - 1) / 2); // pile desktop : point central, décoratif
 
