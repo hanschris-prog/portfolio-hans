@@ -139,7 +139,7 @@ function HeroSocialLinks() {
   );
 }
 
-export function Hero() {
+export function Hero({ isLoaded }: { isLoaded: boolean }) {
   const item = useRevealVariants();
   const wordmarkItem = useRevealVariants(0.1); // filigrane décoratif, reste à opacité 10% une fois révélé
 
@@ -175,7 +175,7 @@ export function Hero() {
       <motion.div
         className="hero-mobile px-5 lg:hidden"
         initial="hidden"
-        animate="visible"
+        animate={isLoaded ? "visible" : "hidden"}
         variants={REVEAL_CONTAINER}
       >
         {/*
@@ -244,7 +244,7 @@ export function Hero() {
       <motion.div
         className="relative mx-auto mt-16 hidden w-full max-w-[1920px] lg:mt-8 lg:block lg:aspect-[1920/980]"
         initial="hidden"
-        animate="visible"
+        animate={isLoaded ? "visible" : "hidden"}
         variants={REVEAL_CONTAINER}
       >
         {/* Desktop (>= lg) : composition en couches, positions fidèles à Figma */}
