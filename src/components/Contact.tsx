@@ -44,6 +44,19 @@ export function Contact() {
     // et tombait dans le catch → message d'erreur affiché à chaque envoi.
     const formData = new FormData(form);
     const payload = Object.fromEntries(formData.entries());
+
+    // Le sélecteur d'indicatif (PhoneField) envoie l'indicatif et le numéro dans deux
+    // champs séparés ("phone_indicatif" / "phone_numero") pour que le visiteur puisse
+    // choisir son propre pays ; on les recombine ici en un seul champ "phone" lisible
+    // avant l'envoi à web3forms.
+    const phoneIndicatif = payload.phone_indicatif;
+    const phoneNumero = payload.phone_numero;
+    delete payload.phone_indicatif;
+    delete payload.phone_numero;
+    if (phoneNumero) {
+      payload.phone = `${phoneIndicatif} ${phoneNumero}`;
+    }
+
     payload.access_key = WEB3FORMS_ACCESS_KEY;
 
     try {
