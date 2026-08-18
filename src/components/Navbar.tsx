@@ -1,3 +1,4 @@
+import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 import logoHansD from "../assets/figma/logo-hansd.svg";
 import { GlowButton } from "./ui/GlowButton";
@@ -9,12 +10,20 @@ const NAV_LINKS = [
   { label: "contact", href: "#contact" },
 ];
 
-/** Petit point sous le libellé du lien actif, pour indiquer la section en cours de lecture. */
-function ActiveDot() {
+/**
+ * Petit point sous le libellé du lien actif, pour indiquer la section en cours de lecture.
+ * `layoutId` partagé entre tous les liens d'une même nav (desktop/mobile ont chacun le leur,
+ * pas le même identifiant) : Motion anime automatiquement le déplacement du point d'un lien à
+ * l'autre au lieu d'un saut net. `useReducedMotion` force un repositionnement instantané.
+ */
+function ActiveDot({ layoutId, className = "" }: { layoutId: string; className?: string }) {
+  const reduceMotion = useReducedMotion();
   return (
-    <span
+    <motion.span
+      layoutId={layoutId}
       aria-hidden
-      className="absolute -bottom-2 left-1/2 size-1.5 -translate-x-1/2 rounded-full bg-secondary-500"
+      transition={reduceMotion ? { duration: 0 } : { type: "spring", bounce: 0.2, duration: 0.4 }}
+      className={`size-1.5 rounded-full bg-secondary-500 ${className}`}
     />
   );
 }
@@ -71,7 +80,12 @@ export function Navbar() {
               }`}
             >
               {link.label}
-              {activeHref === link.href && <ActiveDot />}
+              {activeHref === link.href && (
+                <ActiveDot
+                  layoutId="nav-active-dot-desktop"
+                  className="absolute -bottom-2 left-1/2 -translate-x-1/2"
+                />
+              )}
             </a>
           ))}
         </nav>
@@ -137,10 +151,7 @@ export function Navbar() {
                   }`}
                 >
                   {activeHref === link.href && (
-                    <span
-                      aria-hidden
-                      className="size-1.5 shrink-0 rounded-full bg-secondary-500"
-                    />
+                    <ActiveDot layoutId="nav-active-dot-mobile" className="shrink-0" />
                   )}
                   {link.label}
                 </a>

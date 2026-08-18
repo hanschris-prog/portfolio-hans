@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { TESTIMONIALS } from "../data/testimonials";
+import { useInView } from "../hooks/useInView";
 
 function StarRating({ count = 5 }: { count?: number }) {
   return (
@@ -62,6 +63,11 @@ function getStackStyle(index: number, total: number): CSSProperties {
 }
 
 export function Testimonials() {
+  // Reveal appliqué au conteneur de section entier, pas carte par carte : les cartes de la pile
+  // desktop ont déjà leur propre `transform` inline (rotate + translateY, effet éventail) —
+  // ajouter un second transform de reveal par carte l'écraserait.
+  const { ref: revealRef, isVisible } = useInView<HTMLDivElement>({ threshold: 0.1 });
+
   const missingSlots = Math.max(0, 3 - TESTIMONIALS.length);
   const totalCards = TESTIMONIALS.length + missingSlots;
   const activeDot = Math.floor((totalCards - 1) / 2); // pile desktop : point central, décoratif
@@ -103,7 +109,10 @@ export function Testimonials() {
 
   return (
     <section className="bg-primary-900 px-6 py-16 md:px-[170px] lg:py-24">
-      <div className="mx-auto flex w-full max-w-[1600px] flex-col items-center gap-14">
+      <div
+        ref={revealRef}
+        className={`reveal mx-auto flex w-full max-w-[1600px] flex-col items-center gap-14 ${isVisible ? "is-visible" : ""}`}
+      >
         <h2 className="w-full font-display text-3xl font-semibold text-secondary-50 md:text-5xl">Témoignages</h2>
 
         {/* Desktop / tablette : pile éventail statique */}

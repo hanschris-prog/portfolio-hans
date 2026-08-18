@@ -1,6 +1,7 @@
 import profilePhoto from "../assets/figma/profile-photo.png";
 import iconDownload from "../assets/figma/icon-download.svg";
 import { EXPERIENCE } from "../data/experience";
+import { useInView } from "../hooks/useInView";
 import { GlowButton } from "./ui/GlowButton";
 
 /**
@@ -9,8 +10,13 @@ import { GlowButton } from "./ui/GlowButton";
  * du CV — reconstruite depuis le node Figma "experience-timeline-redesign".
  */
 export function Experience() {
+  // La ligne de progression se remplit de 0% à 77% quand la section entre dans le viewport,
+  // plutôt que d'être figée à 77% dès le chargement — donne l'impression que le parcours "se
+  // construit".
+  const { ref, isVisible } = useInView<HTMLElement>({ threshold: 0.3 });
+
   return (
-    <section id="a-propos" className="bg-primary-900 px-6 py-16 md:px-[167px] lg:py-24">
+    <section ref={ref} id="a-propos" className="bg-primary-900 px-6 py-16 md:px-[167px] lg:py-24">
       <div className="mx-auto flex max-w-[1586px] flex-col gap-14">
         <div>
           <p className="font-mono text-sm font-semibold tracking-[0.2em] text-secondary-500 uppercase">Parcours</p>
@@ -27,7 +33,10 @@ export function Experience() {
             ))}
           </div>
           <div className="relative hidden h-px bg-primary-600 sm:block" aria-hidden>
-            <div className="absolute inset-y-0 left-0 h-px bg-secondary-500" style={{ width: "77%" }} />
+            <div
+              className="absolute inset-y-0 left-0 h-px bg-secondary-500 transition-[width] duration-1000 ease-out"
+              style={{ width: isVisible ? "77%" : "0%" }}
+            />
           </div>
 
           <ol className="grid grid-cols-1 gap-10 sm:grid-cols-3">

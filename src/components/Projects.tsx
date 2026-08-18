@@ -1,5 +1,7 @@
+import { motion } from "motion/react";
 import { useEffect, useRef, useState, type Ref } from "react";
 import { PROJECTS, type Project, type ProjectCategory } from "../data/projects";
+import { useInView } from "../hooks/useInView";
 
 const FILTERS: Array<ProjectCategory | "Tout"> = [
   "Tout",
@@ -14,6 +16,16 @@ const FILTERS: Array<ProjectCategory | "Tout"> = [
   déroutant pour un visiteur : on garde donc un <div> qui ne navigue nulle part, avec un overlay
   au survol qui révèle le titre, le sous-titre et la catégorie du projet.
 */
+/** Fusionne le ref transmis par le parent (suivi du carrousel mobile) et un ref local (reveal). */
+function mergeRefs<T>(...refs: Array<Ref<T> | undefined>) {
+  return (node: T | null) => {
+    for (const ref of refs) {
+      if (typeof ref === "function") ref(node);
+      else if (ref) (ref as { current: T | null }).current = node;
+    }
+  };
+}
+
 function ProjectCard({
   project,
   className = "",
@@ -25,33 +37,45 @@ function ProjectCard({
   ref?: Ref<HTMLDivElement>;
   dataIndex?: number;
 }) {
+  // Wrapper dédié au fondu+translateY d'entrée (cascade légère entre les cartes) : séparé de la
+  // carte elle-même pour que le hover (whileHover, piloté par Motion en inline transform) et le
+  // reveal (transform CSS) n'animent pas la même propriété sur le même nœud.
+  const { ref: revealRef, isVisible } = useInView<HTMLDivElement>({ threshold: 0.15 });
+
   return (
     <div
-      ref={ref}
+      ref={mergeRefs(ref, revealRef)}
       data-index={dataIndex}
-      className={`group relative aspect-[499/491] overflow-hidden rounded-[20px] ${className}`}
+      className={`reveal ${isVisible ? "is-visible" : ""} ${className}`}
+      style={{ transitionDelay: `${Math.min(dataIndex ?? 0, 5) * 70}ms` }}
     >
-      <img
-        src={project.thumbnail}
-        alt={project.title}
-        className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
-      />
-      {/*
-        Sur mobile il n'y a pas de vrai :hover — le survol ne se déclenche jamais au toucher, donc
-        l'overlay restait invisible en permanence. On l'affiche par défaut sous sm, et on repasse
-        au comportement "révélé au survol" à partir de sm où la souris rend le hover pertinent.
-        Le dégradé est aussi plus léger sous sm (photo visible en permanence, pas juste au survol) :
-        à partir de sm il redevient plus sombre, comme avant, puisqu'il n'apparaît qu'au survol.
-      */}
-      <div className="absolute inset-0 flex flex-col justify-end gap-3 bg-gradient-to-t from-primary-900/70 via-primary-900/35 to-transparent p-6 opacity-100 transition-opacity duration-300 sm:from-primary-900 sm:via-primary-900/75 sm:opacity-0 sm:group-hover:opacity-100">
-        <div className="space-y-1">
-          <p className="font-display text-xl leading-tight font-bold text-white md:text-2xl">{project.title}</p>
-          <p className="text-base text-primary-100 md:text-lg">{project.subtitle}</p>
+      <motion.div
+        whileHover={{ y: -4 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
+        className="group relative aspect-[499/491] overflow-hidden rounded-[20px]"
+      >
+        <img
+          src={project.thumbnail}
+          alt={project.title}
+          className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+        />
+        {/*
+          Sur mobile il n'y a pas de vrai :hover — le survol ne se déclenche jamais au toucher, donc
+          l'overlay restait invisible en permanence. On l'affiche par défaut sous sm, et on repasse
+          au comportement "révélé au survol" à partir de sm où la souris rend le hover pertinent.
+          Le dégradé est aussi plus léger sous sm (photo visible en permanence, pas juste au survol) :
+          à partir de sm il redevient plus sombre, comme avant, puisqu'il n'apparaît qu'au survol.
+        */}
+        <div className="absolute inset-0 flex flex-col justify-end gap-3 bg-gradient-to-t from-primary-900/70 via-primary-900/35 to-transparent p-6 opacity-100 transition-opacity duration-300 sm:from-primary-900 sm:via-primary-900/75 sm:opacity-0 sm:group-hover:opacity-100">
+          <div className="space-y-1">
+            <p className="font-display text-xl leading-tight font-bold text-white md:text-2xl">{project.title}</p>
+            <p className="text-base text-primary-100 md:text-lg">{project.subtitle}</p>
+          </div>
+          <span className="w-fit rounded-full bg-white px-4 py-1.5 font-display text-sm font-medium text-primary-900">
+            {project.category}
+          </span>
         </div>
-        <span className="w-fit rounded-full bg-white px-4 py-1.5 font-display text-sm font-medium text-primary-900">
-          {project.category}
-        </span>
-      </div>
+      </motion.div>
     </div>
   );
 }

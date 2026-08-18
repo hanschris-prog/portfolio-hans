@@ -1,3 +1,4 @@
+import { motion, useReducedMotion, type Variants } from "motion/react";
 import heroPortrait from "../assets/figma/hero-portrait.png";
 import iconDownload from "../assets/figma/icon-download.svg";
 import iconFacebook from "../assets/figma/icon-facebook.svg";
@@ -7,6 +8,34 @@ import iconWhatsapp from "../assets/figma/icon-whatsapp.svg";
 import { GlowButton } from "./ui/GlowButton";
 import { SocialLink } from "./ui/SocialLink";
 import { Typewriter } from "./ui/Typewriter";
+
+/**
+ * Cascade d'entrée (fondu + léger glissement vers le haut) pour les groupes du Hero — titre,
+ * wordmark, portrait, texte, boutons mobiles. `useReducedMotion` bascule sur des variants sans
+ * offset ni durée pour respecter `prefers-reduced-motion`.
+ */
+const REVEAL_CONTAINER: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.12 } },
+};
+
+/**
+ * `targetOpacity` : opacité finale une fois l'entrée jouée — 1 par défaut, mais le wordmark
+ * "HANS DOSSOU" est un filigrane décoratif (classe Tailwind `opacity-10` d'origine) : Motion
+ * pilote l'opacité en style inline, qui écraserait sinon cette classe et le rendrait plein
+ * opaque au lieu de rester discret en arrière-plan.
+ */
+function useRevealVariants(targetOpacity = 1): Variants {
+  const reduceMotion = useReducedMotion();
+  return {
+    hidden: reduceMotion ? { opacity: targetOpacity, y: 0 } : { opacity: 0, y: 20 },
+    visible: {
+      opacity: targetOpacity,
+      y: 0,
+      transition: reduceMotion ? { duration: 0 } : { duration: 0.4, ease: "easeOut" },
+    },
+  };
+}
 
 const SOCIAL_LINKS = [
   {
@@ -110,6 +139,9 @@ function HeroSocialLinks() {
 }
 
 export function Hero() {
+  const item = useRevealVariants();
+  const wordmarkItem = useRevealVariants(0.1); // filigrane décoratif, reste à opacité 10% une fois révélé
+
   return (
     <section className="hero-section relative overflow-hidden pb-16 pt-24 md:pt-40 lg:pt-16 lg:pb-4">
       {/*
@@ -124,35 +156,53 @@ export function Hero() {
         (le nom reste visible dans la navbar). Dans cette maquette mobile, le Hero s'arrête au
         paragraphe — les CTA et réseaux sociaux vivent ailleurs dans la page (CTA_Band, footer),
         donc pas dupliqués ici. Le desktop (>= lg) garde sa composition en couches, inchangée.
+
+        Cascade d'entrée (fondu + translateY, staggerChildren) sur les 4 groupes — titre,
+        portrait, paragraphe, boutons — chacun héritant des variants "hidden"/"visible" du
+        conteneur parent.
       */}
-      <div className="hero-mobile px-5 lg:hidden">
+      <motion.div
+        className="hero-mobile px-5 lg:hidden"
+        initial="hidden"
+        animate="visible"
+        variants={REVEAL_CONTAINER}
+      >
         {/*
           Config Figma du calque de titre : Chillax Semibold 64px / line-height 65px (ratio
           1.0156) / letter-spacing 0 — même taille pour "UI/UX" et "DESIGNER" (seule la couleur
           les distingue, comme sur le titre desktop), fluide en vw et plafonnée à 64px.
         */}
-        <h1 className="text-center font-display leading-[1.0156] font-semibold tracking-[0px] uppercase">
+        <motion.h1
+          variants={item}
+          className="text-center font-display leading-[1.0156] font-semibold tracking-[0px] uppercase"
+        >
           <span className="block text-[min(18.2857vw,64px)] text-primary-500">UI/UX</span>
           <span className="block text-[min(18.2857vw,64px)] text-secondary-100">DESIGNER</span>
-        </h1>
+        </motion.h1>
 
-        <div className="relative -mt-[4.7vw] aspect-[350/497] w-full overflow-hidden rounded-[20px]">
+        <motion.div
+          variants={item}
+          className="relative -mt-[4.7vw] aspect-[350/497] w-full overflow-hidden rounded-[20px]"
+        >
           <HeroPortrait className="" />
-        </div>
+        </motion.div>
 
-        <p className="hero-mobile-text mt-6 max-w-full text-justify font-sans text-[15px] leading-[22px] break-words text-primary-100 [text-wrap:pretty]">
+        <motion.p
+          variants={item}
+          className="hero-mobile-text mt-6 max-w-full text-justify font-sans text-[15px] leading-[22px] break-words text-primary-100 [text-wrap:pretty]"
+        >
           Designer UI/UX passionné, j'accompagne entreprises et entrepreneurs dans la création
           d'expériences digitales à fort impact. De la conception à l'intégration front-end,
           appuyée par l'IA et un prompt engineering maîtrisé, je livre des interfaces intuitives
           et un branding cohérent, plus vite et sans compromis sur la qualité.
-        </p>
+        </motion.p>
 
         {/*
           Boutons restaurés, empilés l'un sous l'autre (pas côte à côte) sur mobile. size="sm"
           (padding plus compact que le défaut "md") pour les deux, afin qu'ils soient identiques
           et moins larges intérieurement.
         */}
-        <div className="mt-6 flex flex-col gap-3">
+        <motion.div variants={item} className="mt-6 flex flex-col gap-3">
           <GlowButton href="#contact" size="sm" className="w-full min-h-11">
             Discuter maintenant
           </GlowButton>
@@ -165,8 +215,8 @@ export function Hero() {
           >
             Télécharger mon cv
           </GlowButton>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
       {/*
         La maquette Figma (node 211:79) n'est PAS une grille à 3 colonnes : chaque élément est
@@ -175,7 +225,17 @@ export function Hero() {
         On reproduit ça avec une couche absolue en % (fidèle aux proportions Figma) à partir de
         lg, et on repasse en flux normal empilé en dessous.
       */}
-      <div className="relative mx-auto mt-16 hidden w-full max-w-[1920px] lg:mt-8 lg:block lg:aspect-[1920/980]">
+      {/*
+        Conteneur de stagger desktop : orchestre la cascade des 3 groupes explicitement animés
+        (wordmark, portrait, texte) via staggerChildren. Le titre et les réseaux sociaux restent
+        statiques — non listés dans les éléments à animer à l'entrée.
+      */}
+      <motion.div
+        className="relative mx-auto mt-16 hidden w-full max-w-[1920px] lg:mt-8 lg:block lg:aspect-[1920/980]"
+        initial="hidden"
+        animate="visible"
+        variants={REVEAL_CONTAINER}
+      >
         {/* Desktop (>= lg) : composition en couches, positions fidèles à Figma */}
         <div className="hidden lg:contents">
           {/*
@@ -192,13 +252,14 @@ export function Hero() {
             980), rendu AVANT le portrait dans le DOM pour qu'il passe visuellement derrière lui
             (pas de z-index nécessaire : même contexte d'empilement, l'ordre du DOM suffit).
           */}
-          <div
+          <motion.div
+            variants={wordmarkItem}
             aria-hidden
-            className="pointer-events-none font-display text-[min(13.0443vw,250.45px)] leading-none font-bold whitespace-nowrap opacity-10 select-none lg:absolute lg:top-[57.96%] lg:inset-x-0 lg:flex lg:justify-center lg:gap-4"
+            className="pointer-events-none font-display text-[min(13.0443vw,250.45px)] leading-none font-bold whitespace-nowrap select-none lg:absolute lg:top-[57.96%] lg:inset-x-0 lg:flex lg:justify-center lg:gap-4"
           >
             <span className="text-primary-500">HANS</span>
             <span className="text-[#e5e2e1]">DOSSOU</span>
-          </div>
+          </motion.div>
 
           {/*
             Portrait rendu AVANT le bloc texte : contrairement au titre/wordmark, le paragraphe et
@@ -206,19 +267,25 @@ export function Hero() {
             ("Construire") déborde légèrement sur la zone du portrait à certaines largeurs
             d'écran, il doit donc passer PAR-DESSUS l'image, pas être masqué par elle.
           */}
-          <div className="aspect-[624/938] lg:absolute lg:bottom-0 lg:left-[calc(50%+4px)] lg:w-[32.5%] lg:-translate-x-1/2">
+          <motion.div
+            variants={item}
+            className="aspect-[624/938] lg:absolute lg:bottom-0 lg:left-[calc(50%+4px)] lg:w-[32.5%] lg:-translate-x-1/2"
+          >
             <HeroPortrait />
-          </div>
+          </motion.div>
 
-          <div className="lg:absolute lg:top-[30.1%] lg:left-[4.6875%] lg:w-[34.9%] lg:space-y-16">
+          <motion.div
+            variants={item}
+            className="lg:absolute lg:top-[30.1%] lg:left-[4.6875%] lg:w-[34.9%] lg:space-y-16"
+          >
             <HeroText />
-          </div>
+          </motion.div>
 
           <div className="flex flex-col gap-[23px] lg:absolute lg:top-[44.64%] lg:left-[79.9%] lg:w-[14.53%] lg:-translate-y-1/2">
             <HeroSocialLinks />
           </div>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

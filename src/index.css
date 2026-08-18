@@ -37,6 +37,25 @@
   }
 }
 
+/*
+ * Apparition fondu + léger translateY au scroll (Projects, Strengths, Services, Testimonials,
+ * Experience) — piloté par IntersectionObserver via le hook `useInView`, qui ajoute
+ * `.is-visible` une fois l'élément entré dans le viewport. Classe utilitaire partagée plutôt
+ * que des chaînes Tailwind arbitraires répétées dans chaque composant.
+ */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition:
+    opacity 500ms ease-out,
+    transform 500ms ease-out;
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
 *,
 *::before,
 *::after {
@@ -56,6 +75,27 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
   max-width: 100%;
+}
+
+/*
+ * Utilisateurs ayant activé "Réduire les animations" au niveau système : toutes les durées
+ * d'animation/transition CSS s'écrasent à quasi-zéro, donc le contenu apparaît directement au
+ * lieu d'être animé (règle globale, s'applique à `.reveal` et à la barre de progression
+ * d'Experience). Le marquee de compétences (`.animate-marquee`) n'est volontairement PAS
+ * exclu : un défilement horizontal continu et infini est exactement le type de mouvement que
+ * `prefers-reduced-motion` est censé supprimer — il devient donc statique (figé sur sa frame de
+ * départ) plutôt qu'animé, ce qui reste cohérent. Le hover-pause (`animation-play-state`) sur
+ * le marquee continue de fonctionner normalement : cette règle ne touche qu'aux durées, pas à
+ * `animation-play-state`.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 /*

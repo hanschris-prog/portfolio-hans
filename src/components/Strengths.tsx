@@ -1,3 +1,4 @@
+import { motion } from "motion/react";
 import iconUsers from "../assets/figma/icon-users.svg";
 import iconPenTool from "../assets/figma/icon-pen-tool.svg";
 import iconStar from "../assets/figma/icon-star.svg";
@@ -7,6 +8,7 @@ import iconBrush from "../assets/figma/icon-brush.svg";
 import iconImage from "../assets/figma/icon-image.svg";
 import iconAiLayout from "../assets/figma/icon-ai-layout.svg";
 import iconSparkles from "../assets/figma/icon-sparkles.svg";
+import { useInView } from "../hooks/useInView";
 
 const STRENGTHS = [
   { icon: iconUsers, label: "Expérience & Design d'interface (UX/UI)" },
@@ -32,6 +34,34 @@ function StrengthCardMobile({ item }: { item: (typeof STRENGTHS)[number] }) {
   );
 }
 
+/**
+ * Carte desktop/tablette (>= sm) : fondu+translateY en cascade légère à l'entrée dans le
+ * viewport (wrapper `.reveal` séparé) + légère élévation au survol (motion.div, whileHover) —
+ * même séparation reveal/hover que Projects.tsx pour ne pas faire concurrence sur `transform`.
+ */
+function StrengthCard({ item, index }: { item: (typeof STRENGTHS)[number]; index: number }) {
+  const { ref, isVisible } = useInView<HTMLDivElement>({ threshold: 0.15 });
+
+  return (
+    <div
+      ref={ref}
+      className={`reveal ${isVisible ? "is-visible" : ""}`}
+      style={{ transitionDelay: `${Math.min(index, 7) * 60}ms` }}
+    >
+      <motion.div
+        whileHover={{ y: -4 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
+        className="flex flex-col items-center justify-center gap-8 rounded-2xl bg-white p-10 text-center drop-shadow-[0px_4px_6px_rgba(0,0,0,0.05)]"
+      >
+        <div className="flex size-20 items-center justify-center rounded-full border border-secondary-500 bg-white">
+          <img src={item.icon} alt="" className="size-8" />
+        </div>
+        <p className="text-2xl leading-tight text-primary-900">{item.label}</p>
+      </motion.div>
+    </div>
+  );
+}
+
 export function Strengths() {
   return (
     <section className="bg-primary-900 px-6 py-16 md:px-[167px] lg:py-24">
@@ -50,16 +80,8 @@ export function Strengths() {
         </div>
 
         <div className="hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-4">
-          {STRENGTHS.map((item) => (
-            <div
-              key={item.label}
-              className="flex flex-col items-center justify-center gap-8 rounded-2xl bg-white p-10 text-center drop-shadow-[0px_4px_6px_rgba(0,0,0,0.05)]"
-            >
-              <div className="flex size-20 items-center justify-center rounded-full border border-secondary-500 bg-white">
-                <img src={item.icon} alt="" className="size-8" />
-              </div>
-              <p className="text-2xl leading-tight text-primary-900">{item.label}</p>
-            </div>
+          {STRENGTHS.map((item, i) => (
+            <StrengthCard key={item.label} item={item} index={i} />
           ))}
         </div>
       </div>
