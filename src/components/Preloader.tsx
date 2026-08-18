@@ -1,20 +1,25 @@
-import { motion, useReducedMotion, type Variants } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 
-const WORDS = ["HANS", "DOSSOU"];
+const NAME = "HANS DOSSOU";
+const TYPING_SPEED = 80; // ms par caractère, façon machine à écrire (même principe que Typewriter.tsx)
 const COUNT_DURATION = 1500; // ms, durée du compteur 0→100%
 const EXIT_DELAY = 250; // ms, pause après les 100% avant de lancer la sortie
 const EXIT_DURATION = 500; // ms, fondu de sortie de l'overlay
 
-const CONTAINER_VARIANTS: Variants = {
-  hidden: {},
-  visible: { transition: { staggerChildren: 0.04 } },
-};
+/** Révèle `text` caractère par caractère à intervalle fixe, façon machine à écrire — one-shot,
+ * pas de cycle ni de suppression (contrairement à `Typewriter.tsx`, utilisé pour "PARLONS DE"). */
+function useTypewriterOnce(text: string, speed: number) {
+  const [length, setLength] = useState(0);
 
-const LETTER_VARIANTS: Variants = {
-  hidden: { opacity: 0, y: 20 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" } },
-};
+  useEffect(() => {
+    if (length >= text.length) return;
+    const timeout = setTimeout(() => setLength((l) => l + 1), speed);
+    return () => clearTimeout(timeout);
+  }, [length, text, speed]);
+
+  return { typed: text.slice(0, length), done: length >= text.length };
+}
 
 /** Fait défiler un compteur de 0 à 100 sur `duration` ms, easing ease-out — même principe que
  * `useCountUp` dans Stats.tsx, mais démarré immédiatement au montage plutôt que sur IO. */
@@ -40,13 +45,15 @@ function useLoadCounter(duration: number) {
 }
 
 /**
- * Écran de chargement plein écran, rejoué à chaque chargement complet de la page : le nom
- * apparaît lettre par lettre pendant qu'un compteur défile de 0 à 100%, puis l'overlay s'efface
- * (fondu + léger scale). Absent sous `prefers-reduced-motion` — `onDone` est alors appelé
- * immédiatement, le site s'affiche directement.
+ * Écran de chargement plein écran, rejoué à chaque chargement complet de la page : le nom se
+ * tape lettre par lettre façon machine à écrire (curseur clignotant compris) pendant qu'un
+ * compteur défile de 0 à 100%, puis l'overlay s'efface (fondu + léger scale). Absent sous
+ * `prefers-reduced-motion` — `onDone` est alors appelé immédiatement, le site s'affiche
+ * directement.
  */
 export function Preloader({ onDone }: { onDone: () => void }) {
   const reduceMotion = useReducedMotion();
+  const { typed, done: typingDone } = useTypewriterOnce(NAME, TYPING_SPEED);
   const count = useLoadCounter(COUNT_DURATION);
   const [isExiting, setIsExiting] = useState(false);
 
@@ -87,22 +94,15 @@ export function Preloader({ onDone }: { onDone: () => void }) {
       animate={{ opacity: isExiting ? 0 : 1, scale: isExiting ? 1.05 : 1 }}
       transition={{ duration: EXIT_DURATION / 1000, ease: "easeInOut" }}
     >
-      <motion.p
-        initial="hidden"
-        animate="visible"
-        variants={CONTAINER_VARIANTS}
-        className="flex gap-4 font-display text-4xl font-semibold tracking-[0.05em] text-secondary-50 uppercase md:gap-6 md:text-6xl"
-      >
-        {WORDS.map((word, wi) => (
-          <span key={wi} className="flex">
-            {[...word].map((char, ci) => (
-              <motion.span key={ci} variants={LETTER_VARIANTS}>
-                {char}
-              </motion.span>
-            ))}
-          </span>
-        ))}
-      </motion.p>
+      <p className="flex items-baseline font-display text-4xl font-semibold tracking-[0.05em] text-secondary-50 uppercase md:text-6xl">
+        <span aria-hidden>{typed}</span>
+        {/* Curseur clignotant tant que la frappe n'est pas terminée — même traitement visuel
+            que le curseur de Typewriter.tsx, dimensionné en `em` pour suivre la taille du texte. */}
+        {!typingDone && (
+          <span className="ml-1 inline-block h-[0.8em] w-[0.06em] animate-pulse bg-current align-middle" />
+        )}
+        <span className="sr-only">Hans Dossou</span>
+      </p>
       <p className="font-mono text-sm tracking-[0.3em] text-secondary-500">{String(count).padStart(3, "0")}%</p>
     </motion.div>
   );
