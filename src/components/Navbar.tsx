@@ -28,7 +28,7 @@ function ActiveDot({ layoutId, className = "" }: { layoutId: string; className?:
   );
 }
 
-export function Navbar() {
+export function Navbar({ onLogoClick }: { onLogoClick?: () => void }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeHref, setActiveHref] = useState<string | null>(null);
 
@@ -63,7 +63,14 @@ export function Navbar() {
     // garantit un contraste correct quelle que soit la section défilée en dessous.
     <header className="fixed inset-x-0 top-0 z-50 bg-primary-900/70 backdrop-blur-md">
       <div className="mx-auto flex max-w-[1920px] items-center justify-between px-6 py-4 md:px-12">
-        <a href="#" aria-label="Accueil" onClick={() => setIsMenuOpen(false)}>
+        <a
+          href="#"
+          aria-label="Accueil"
+          onClick={() => {
+            setIsMenuOpen(false);
+            onLogoClick?.();
+          }}
+        >
           <img src={logoHansD} alt="Hans.D" className="h-8 w-auto" />
         </a>
 

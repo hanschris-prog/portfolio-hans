@@ -22,7 +22,7 @@ function App() {
     <div className="min-h-screen bg-primary-900">
       {!isLoaded && <Preloader onDone={() => setIsLoaded(true)} />}
       <CustomCursor />
-      <Navbar />
+      <Navbar onLogoClick={() => setIsLoaded(false)} />
       <main>
         <Hero isLoaded={isLoaded} />
         <Stats />
