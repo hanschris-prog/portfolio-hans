@@ -37,6 +37,8 @@ export const PROJECTS: Project[] = [
     subtitle: "Réservation d'espaces & équipements",
     category: "UI/UX",
     thumbnail: thumbAgora,
+    prototypeUrl:
+      "https://www.figma.com/proto/s4MxmUjsLX8YhtupkZWvzY/AGORA-Coworking-Space?node-id=1499-11017&viewport=-4076%2C-447%2C0.16&t=kCnRPabF1P5cSv4s-1&scaling=scale-down-width&content-scaling=fixed&starting-point-node-id=1499%3A11017&page-id=1%3A2",
   },
   {
     id: "grand-public",

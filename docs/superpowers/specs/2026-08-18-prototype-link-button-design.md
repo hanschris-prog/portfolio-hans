@@ -24,22 +24,27 @@ export type Project = {
 };
 ```
 
-Seule l'entrée `nonvi` reçoit une valeur pour `prototypeUrl` (l'URL
-ci-dessus). Les 3 autres projets n'ont pas ce champ — pas de prototype
-public pour l'instant, donc pas de bouton affiché pour eux.
+Nonvi Voyage, Grand Public et Agora reçoivent une valeur pour
+`prototypeUrl`. Afrika Talents n'a pas ce champ — pas de prototype
+public pour l'instant, donc pas de bouton affiché pour lui.
 
 ## UI
 
 `src/components/Projects.tsx`, dans `ProjectCard` : si
-`project.prototypeUrl` est défini, on rend un bouton-lien
-supplémentaire, **frère** du panneau d'overlay (donc en dehors de son
-`opacity-0`/`group-hover:opacity-100`) pour qu'il reste visible en
-permanence, à tous les breakpoints.
+`project.prototypeUrl` est défini, on rend un bouton-lien **à
+l'intérieur** du panneau d'overlay (pas un frère indépendant), pour
+hériter de la même opacité que le titre/sous-titre/badge : révélé
+uniquement au survol à partir de `sm` (`sm:opacity-0
+sm:group-hover:opacity-100`, comme le reste de l'overlay), visible en
+permanence sur mobile puisque l'overlay y est déjà toujours affiché
+(pas de `:hover` tactile).
 
 - Élément : `<a href={project.prototypeUrl} target="_blank"
   rel="noopener noreferrer" aria-label="Ouvrir le prototype de
   {project.title} dans un nouvel onglet">`
-- Position : `absolute bottom-4 right-4 z-10`
+- Position : `absolute bottom-4 right-4 z-10`, imbriqué dans le
+  panneau d'overlay (`absolute inset-0`) qui sert de contexte de
+  positionnement.
 - Forme : bouton circulaire (`size-10`/`size-11`), fond
   `bg-white/90`, icône `text-primary-900` — même traitement visuel que
   le badge catégorie (fond clair, texte/icône foncé) pour rester
@@ -54,8 +59,8 @@ permanence, à tous les breakpoints.
 
 ## Hors périmètre
 
-- Pas de bouton pour Afrika Talents, Agora, Grand Public — champ
-  optionnel, rien à afficher tant qu'ils n'ont pas de `prototypeUrl`.
+- Pas de bouton pour Afrika Talents — champ optionnel, rien à
+  afficher tant qu'il n'a pas de `prototypeUrl`.
 - Pas de changement au comportement de survol existant (titre/
-  sous-titre/badge dans l'overlay) — le nouveau bouton est additif et
-  indépendant.
+  sous-titre/badge dans l'overlay) — le bouton suit la même règle de
+  visibilité qu'eux, il n'a pas de logique séparée.

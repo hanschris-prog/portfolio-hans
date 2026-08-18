@@ -74,6 +74,27 @@ function ProjectCard({
           <span className="w-fit rounded-full bg-white px-4 py-1.5 font-display text-sm font-medium text-primary-900">
             {project.category}
           </span>
+
+          {/*
+            À l'intérieur du panneau d'overlay (pas un frère indépendant) pour hériter de la même
+            opacité : révélé au survol à partir de sm, visible en permanence sur mobile puisque
+            l'overlay l'est déjà (pas de :hover tactile).
+          */}
+          {project.prototypeUrl && (
+            <a
+              href={project.prototypeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`Ouvrir le prototype de ${project.title} dans un nouvel onglet`}
+              className="absolute right-4 bottom-4 z-10 flex size-10 items-center justify-center rounded-full bg-white/90 text-primary-900 shadow-md transition-transform hover:scale-105 focus-visible:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:size-11"
+            >
+              <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.75} className="size-5">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M8 5H5a1 1 0 00-1 1v9a1 1 0 001 1h9a1 1 0 001-1v-3" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M11 4h5v5" />
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15.5 4.5L8 12" />
+              </svg>
+            </a>
+          )}
         </div>
       </motion.div>
     </div>
