@@ -41,11 +41,12 @@ const TYPEWRITER_WORDS = ["Créativité", "Construire", "Designer"];
 function HeroText() {
   return (
     <>
-      <p className="text-lg text-primary-100 md:text-2xl">
-        Mon objectif est de vous accompagner à chaque étape de votre projet, en
-        apportant une vision créative complète — UX/UI Web &amp; Mobile, et
-        Graphisme — pour transformer vos idées en expériences digitales qui
-        marquent durablement vos utilisateurs.
+      <p className="text-left text-lg text-primary-100 md:text-2xl">
+        Designer UI/UX passionné, j'accompagne entreprises et entrepreneurs dans
+        la création d'expériences digitales à fort impact. De la conception à
+        l'intégration front-end, appuyée par l'IA et un prompt engineering
+        maîtrisé, je livre des interfaces intuitives et un branding cohérent,
+        plus vite et sans compromis sur la qualité.
       </p>
 
       <div>
@@ -140,9 +141,10 @@ export function Hero() {
         </div>
 
         <p className="hero-mobile-text mt-6 max-w-full text-justify font-sans text-[15px] leading-[22px] break-words text-primary-100 [text-wrap:pretty]">
-          Mon objectif est de vous accompagner à chaque étape de votre projet, en apportant une
-          vision créative complète — UX/UI Web &amp; Mobile, et Graphisme — pour transformer vos
-          idées en expériences digitales qui marquent durablement vos utilisateurs.
+          Designer UI/UX passionné, j'accompagne entreprises et entrepreneurs dans la création
+          d'expériences digitales à fort impact. De la conception à l'intégration front-end,
+          appuyée par l'IA et un prompt engineering maîtrisé, je livre des interfaces intuitives
+          et un branding cohérent, plus vite et sans compromis sur la qualité.
         </p>
 
         {/*
