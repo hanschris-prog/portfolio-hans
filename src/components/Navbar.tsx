@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import logoHansD from "../assets/figma/logo-hansd.svg";
 import { GlowButton } from "./ui/GlowButton";
 
@@ -31,6 +31,21 @@ function ActiveDot({ layoutId, className = "" }: { layoutId: string; className?:
 export function Navbar({ onLogoClick }: { onLogoClick?: () => void }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeHref, setActiveHref] = useState<string | null>(null);
+  const headerRef = useRef<HTMLElement>(null);
+
+  // Ferme le menu mobile au clic/tap en dehors du header — sans ça il reste ouvert tant qu'on
+  // ne sélectionne pas explicitement un lien (même comportement que le menu déroulant des
+  // filtres projets).
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    function handleClickOutside(e: MouseEvent) {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isMenuOpen]);
 
   // Scroll-spy : observe chaque section liée depuis la nav et marque comme "active" celle qui
   // occupe la bande centrale du viewport, pour afficher le point sous la rubrique correspondante.
@@ -61,7 +76,7 @@ export function Navbar({ onLogoClick }: { onLogoClick?: () => void }) {
     // au-dessus d'une section claire (la carte blanche de Contact) le logo et les liens
     // clairs devenaient illisibles sur fond clair flouté. Un fond sombre semi-transparent fixe
     // garantit un contraste correct quelle que soit la section défilée en dessous.
-    <header className="fixed inset-x-0 top-0 z-50 bg-primary-900/70 backdrop-blur-md">
+    <header ref={headerRef} className="fixed inset-x-0 top-0 z-50 bg-primary-900/70 backdrop-blur-md">
       <div className="mx-auto flex max-w-[1920px] items-center justify-between px-6 py-4 md:px-12">
         <a
           href="#"
