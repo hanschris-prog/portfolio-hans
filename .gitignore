@@ -22,3 +22,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# graphify knowledge-graph output (regenerated locally, not part of the app)
+graphify-out/
+
+# Claude Code local settings (machine-specific permissions/config)
+.claude/settings.local.json
