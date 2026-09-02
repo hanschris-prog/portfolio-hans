@@ -1,4 +1,5 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
+import HCaptcha from "@hcaptcha/react-hcaptcha";
 import iconMail from "../assets/figma/icon-mail.svg";
 import iconPhone from "../assets/figma/icon-phone.svg";
 import iconMapPin from "../assets/figma/icon-map-pin.svg";
@@ -13,6 +14,11 @@ import { GlowButton } from "./ui/GlowButton";
 // ci-dessous par ta vraie clé une fois que tu l'as.
 const WEB3FORMS_ACCESS_KEY = "d4ea14aa-2ec9-488e-b5e9-93d1a9492931";
 
+// Clé publique hCaptcha imposée par web3forms pour son intégration "zero-config"
+// sur le plan gratuit (documentée sur docs.web3forms.com) — ce n'est pas une clé
+// à moi, elle est identique pour tous les comptes web3forms free.
+const HCAPTCHA_SITE_KEY = "50b2fe65-b00b-4b9e-ad62-3ba471098be2";
+
 // Numéro WhatsApp au format international, SANS le "+" ni espaces (format
 // attendu par les liens wa.me). +229 0166869870 devient 229166869870.
 const WHATSAPP_NUMBER = "229166869870";
@@ -23,13 +29,24 @@ const CONTACT_INFO = [
   { icon: iconMapPin, label: "Adresse", value: "Cotonou, Bénin" },
 ];
 
-type SubmitStatus = "idle" | "sending" | "success" | "error";
+type SubmitStatus = "idle" | "sending" | "success" | "error" | "captcha-required";
 
 export function Contact() {
   const [status, setStatus] = useState<SubmitStatus>("idle");
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captchaRef = useRef<HCaptcha>(null);
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+
+    // Empêche l'envoi tant que le hCaptcha n'est pas résolu : web3forms le
+    // rejetterait de toute façon côté serveur, mais autant éviter l'aller-retour
+    // réseau et donner un message clair plutôt qu'une "erreur" générique.
+    if (!captchaToken) {
+      setStatus("captcha-required");
+      return;
+    }
+
     setStatus("sending");
 
     // `e.currentTarget` redevient `null` après un `await` (comportement standard du DOM :
@@ -58,6 +75,7 @@ export function Contact() {
     }
 
     payload.access_key = WEB3FORMS_ACCESS_KEY;
+    payload["h-captcha-response"] = captchaToken;
 
     try {
       const response = await fetch("https://api.web3forms.com/submit", {
@@ -75,6 +93,12 @@ export function Contact() {
       }
     } catch {
       setStatus("error");
+    } finally {
+      // Un token hCaptcha est à usage unique : on réinitialise le widget après
+      // chaque tentative (succès ou échec) pour que la personne puisse renvoyer
+      // le formulaire sans recharger toute la page.
+      captchaRef.current?.resetCaptcha();
+      setCaptchaToken(null);
     }
   }
 
@@ -124,9 +148,25 @@ export function Contact() {
             <InputField id="objet" name="objet" label="Objet du message" placeholder="Ex : Collaboration, Devis, Préoccupation..." />
             <TextareaField id="message" name="message" label="Message" placeholder="Entrer votre message ici..." required />
 
+            <HCaptcha
+              ref={captchaRef}
+              sitekey={HCAPTCHA_SITE_KEY}
+              reCaptchaCompat={false}
+              onVerify={(token) => {
+                setCaptchaToken(token);
+                if (status === "captcha-required") setStatus("idle");
+              }}
+              onExpire={() => setCaptchaToken(null)}
+            />
+
             {status === "success" && (
               <p className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
                 Message envoyé ! Je te réponds dès que possible.
+              </p>
+            )}
+            {status === "captcha-required" && (
+              <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-700">
+                Merci de valider le captcha ci-dessus avant d'envoyer le message.
               </p>
             )}
             {status === "error" && (
