@@ -7,21 +7,18 @@ import waves1 from "../assets/figma/waves-1.svg";
 import waves2 from "../assets/figma/waves-2.svg";
 import sendIcon from "../assets/figma/send-icon.svg";
 import { InputField, PhoneField, TextareaField } from "./ui/FormField";
+import { WHATSAPP_URL } from "../data/contact";
 import { GlowButton } from "./ui/GlowButton";
 
-// Clé gratuite récupérée sur web3forms.com (app.web3forms.com) après
-// vérification de l'email doshans.designer@yahoo.com. Remplace la valeur
-// ci-dessous par ta vraie clé une fois que tu l'as.
+// Clé d'accès web3forms (app.web3forms.com) liée à l'email doshans.designer@yahoo.com.
+// Elle est publique par conception : web3forms l'attend côté client, le hCaptcha ci-dessous
+// protège contre le spam.
 const WEB3FORMS_ACCESS_KEY = "d4ea14aa-2ec9-488e-b5e9-93d1a9492931";
 
 // Clé publique hCaptcha imposée par web3forms pour son intégration "zero-config"
 // sur le plan gratuit (documentée sur docs.web3forms.com) — ce n'est pas une clé
 // à moi, elle est identique pour tous les comptes web3forms free.
 const HCAPTCHA_SITE_KEY = "50b2fe65-b00b-4b9e-ad62-3ba471098be2";
-
-// Numéro WhatsApp au format international, SANS le "+" ni espaces (format
-// attendu par les liens wa.me). +229 0166869870 devient 229166869870.
-const WHATSAPP_NUMBER = "229166869870";
 
 const CONTACT_INFO = [
   { icon: iconMail, label: "Email", value: "doshans.designer@yahoo.com" },
@@ -188,7 +185,7 @@ export function Contact() {
           <p className="mt-4 text-center text-xs text-primary-400">
             ou{" "}
             <a
-              href={`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
+              href={`${WHATSAPP_URL}?text=${encodeURIComponent(
                 "Bonjour Hans, je vous contacte depuis votre portfolio.",
               )}`}
               target="_blank"

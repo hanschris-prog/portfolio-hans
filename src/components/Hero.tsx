@@ -1,11 +1,12 @@
 import { motion, useReducedMotion, useScroll, useTransform, type Variants } from "motion/react";
 import { useRef } from "react";
-import heroPortrait from "../assets/figma/hero-portrait.png";
+import heroPortrait from "../assets/figma/hero-portrait.webp";
 import iconDownload from "../assets/figma/icon-download.svg";
 import iconFacebook from "../assets/figma/icon-facebook.svg";
 import iconInstagram from "../assets/figma/icon-instagram.svg";
 import iconLinkedin from "../assets/figma/icon-linkedin.svg";
 import iconWhatsapp from "../assets/figma/icon-whatsapp.svg";
+import { WHATSAPP_URL } from "../data/contact";
 import { GlowButton } from "./ui/GlowButton";
 import { SocialLink } from "./ui/SocialLink";
 import { Typewriter } from "./ui/Typewriter";
@@ -46,7 +47,7 @@ const SOCIAL_LINKS = [
   },
   {
     label: "WhatsApp",
-    href: "https://wa.me/2290166869870",
+    href: WHATSAPP_URL,
     icon: iconWhatsapp,
   },
   {

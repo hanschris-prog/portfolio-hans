@@ -60,6 +60,7 @@ export function PhoneField({ id = "phone" }: { id?: string }) {
           id={id}
           name="phone_numero"
           type="tel"
+          required
           placeholder="Ex : 97000000"
           className="h-full w-full px-4 text-sm text-primary-900 placeholder:text-[#94a3b8] focus:outline-none"
         />

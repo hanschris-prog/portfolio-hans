@@ -1,10 +1,11 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import logoHansD from "../assets/figma/logo-hansd.svg";
+import { WHATSAPP_URL } from "../data/contact";
 import { GlowButton } from "./ui/GlowButton";
 
 const NAV_LINKS = [
-  { label: "Projects", href: "#projets" },
+  { label: "Projets", href: "#projets" },
   { label: "à propos", href: "#a-propos" },
   { label: "prestation", href: "#services" },
   { label: "contact", href: "#contact" },
@@ -116,7 +117,7 @@ export function Navbar({ onLogoClick }: { onLogoClick?: () => void }) {
         </nav>
 
         <div className="flex items-center gap-3">
-          <GlowButton href="https://wa.me/2290166869870" size="sm">
+          <GlowButton href={WHATSAPP_URL} size="sm">
             Discutons-en
           </GlowButton>
 

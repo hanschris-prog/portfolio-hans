@@ -55,6 +55,7 @@ function ProjectCard({
         className="group relative aspect-[499/491] overflow-hidden rounded-[20px]"
       >
         <img
+          loading="lazy"
           src={project.thumbnail}
           alt={project.title}
           className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
@@ -234,7 +235,6 @@ export function Projects() {
 
             {isFilterOpen && (
               <ul
-                role="listbox"
                 aria-label="Filtrer les projets par catégorie"
                 className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-lg border border-primary-500 bg-primary-600 shadow-xl"
               >
@@ -246,9 +246,10 @@ export function Projects() {
                   l'item sélectionné passe donc à bg-primary-500 pour rester distinct du panneau.
                 */}
                 {FILTERS.map((label) => (
-                  <li key={label} role="option" aria-selected={filter === label}>
+                  <li key={label}>
                     <button
                       type="button"
+                      aria-pressed={filter === label}
                       onClick={() => {
                         setFilter(label);
                         setIsFilterOpen(false);

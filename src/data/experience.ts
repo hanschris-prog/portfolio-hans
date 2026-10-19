@@ -1,5 +1,5 @@
 import logoMaxmagic from "../assets/figma/logo-maxmagic.png";
-import logoSpecialtouch from "../assets/figma/logo-specialtouch.svg";
+import logoSpecialtouch from "../assets/figma/logo-specialtouch.webp";
 import logoKpsgroupe from "../assets/figma/logo-kpsgroupe.png";
 
 export type ExperienceItem = {

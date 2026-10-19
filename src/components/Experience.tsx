@@ -1,4 +1,4 @@
-import profilePhoto from "../assets/figma/profile-photo.png";
+import profilePhoto from "../assets/figma/profile-photo.webp";
 import iconDownload from "../assets/figma/icon-download.svg";
 import { EXPERIENCE } from "../data/experience";
 import { useInView } from "../hooks/useInView";
@@ -65,10 +65,11 @@ export function Experience() {
                   <span className="shrink-0 sm:hidden">
                     {item.onLightCard ? (
                       <span className="flex w-fit items-center rounded-md bg-white p-1.5">
-                        <img src={item.logo} alt={item.logoAlt} className="h-7 w-auto object-contain" />
+                        <img loading="lazy" src={item.logo} alt={item.logoAlt} className="h-7 w-auto object-contain" />
                       </span>
                     ) : (
                       <img
+                        loading="lazy"
                         src={item.logo}
                         alt={item.logoAlt}
                         className={`${item.logoHeightClass ?? "h-9"} w-auto object-contain opacity-90`}
@@ -97,6 +98,7 @@ export function Experience() {
               item.onLightCard ? (
                 <span key={item.logoAlt} className="w-fit rounded-lg bg-white p-2">
                   <img
+                    loading="lazy"
                     src={item.logo}
                     alt={item.logoAlt}
                     className="h-auto w-[min(15.417vw,296px)] object-contain"
@@ -104,6 +106,7 @@ export function Experience() {
                 </span>
               ) : (
                 <img
+                  loading="lazy"
                   key={item.logoAlt}
                   src={item.logo}
                   alt={item.logoAlt}
@@ -121,7 +124,7 @@ export function Experience() {
           rond) : à remplacer si une photo dédiée à ce format portrait est fournie.
         */}
         <div className="flex flex-col items-stretch gap-5 overflow-hidden rounded-[24px] bg-white p-4 drop-shadow-xl sm:hidden">
-          <img src={profilePhoto} alt="Hans Dossou" className="aspect-5/6 w-full rounded-2xl object-cover grayscale" />
+          <img loading="lazy" src={profilePhoto} alt="Hans Dossou" className="aspect-5/6 w-full rounded-2xl object-cover grayscale" />
           <div className="space-y-2">
             <p className="font-display text-xl font-semibold text-primary-500">Intéressé.e par mon profil ?</p>
             <p className="text-sm text-primary-400">
@@ -133,7 +136,7 @@ export function Experience() {
             href="/cv-hans-dossou.pdf"
             download="CV-Hans-Dossou.pdf"
             className="w-full min-h-11"
-            icon={<img src={iconDownload} alt="" className="size-4" />}
+            icon={<img loading="lazy" src={iconDownload} alt="" className="size-4" />}
           >
             Télécharger mon cv
           </GlowButton>
@@ -143,6 +146,7 @@ export function Experience() {
         <div className="hidden items-center gap-6 rounded-[24px] bg-white p-6 drop-shadow-xl sm:flex sm:justify-between sm:gap-8">
           <div className="flex items-center gap-4">
             <img
+              loading="lazy"
               src={profilePhoto}
               alt="Hans Dossou"
               className="size-14 shrink-0 rounded-full object-cover grayscale"
@@ -159,7 +163,7 @@ export function Experience() {
             href="/cv-hans-dossou.pdf"
             download="CV-Hans-Dossou.pdf"
             size="sm"
-            icon={<img src={iconDownload} alt="" className="size-4" />}
+            icon={<img loading="lazy" src={iconDownload} alt="" className="size-4" />}
           >
             Télécharger mon cv
           </GlowButton>

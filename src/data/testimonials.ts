@@ -1,5 +1,5 @@
 import avatar from "../assets/figma/testimonial-avatar.png";
-import avatarEsther from "../assets/figma/testimonial-avatar-esther.jpeg";
+import avatarEsther from "../assets/figma/testimonial-avatar-esther.webp";
 
 export type Testimonial = {
   name: string;
@@ -9,10 +9,7 @@ export type Testimonial = {
   avatar: string;
 };
 
-// Only the first card's full text survived the Figma extraction (the response
-// was truncated before the 2nd/3rd cards). Add the remaining real testimonials
-// here once you send over a fresh "Copy link to selection" for the Témoignages
-// frame — see the chat for details.
+// Témoignages affichés dans la section Témoignages — en ajouter ici.
 export const TESTIMONIALS: Testimonial[] = [
   {
     name: "Wally Delia",
