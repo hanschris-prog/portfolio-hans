@@ -20,9 +20,11 @@ const WEB3FORMS_ACCESS_KEY = "d4ea14aa-2ec9-488e-b5e9-93d1a9492931";
 // à moi, elle est identique pour tous les comptes web3forms free.
 const HCAPTCHA_SITE_KEY = "50b2fe65-b00b-4b9e-ad62-3ba471098be2";
 
-const CONTACT_INFO = [
-  { icon: iconMail, label: "Email", value: "doshans.designer@yahoo.com" },
-  { icon: iconPhone, label: "Téléphone", value: "+229 0166869870" },
+// `href` : email et téléphone cliquables (mailto:/tel:), pour ouvrir directement l'app mail ou
+// le composeur sur mobile. L'adresse n'a pas de lien.
+const CONTACT_INFO: Array<{ icon: string; label: string; value: string; href?: string }> = [
+  { icon: iconMail, label: "Email", value: "doshans.designer@yahoo.com", href: "mailto:doshans.designer@yahoo.com" },
+  { icon: iconPhone, label: "Téléphone", value: "+229 0166869870", href: "tel:+2290166869870" },
   { icon: iconMapPin, label: "Adresse", value: "Cotonou, Bénin" },
 ];
 
@@ -122,7 +124,16 @@ export function Contact() {
                 </span>
                 <span className="flex flex-col gap-1">
                   <span className="text-xs font-semibold text-[#1a2734] uppercase">{item.label}</span>
-                  <span className="text-base font-bold text-primary-900">{item.value}</span>
+                  {item.href ? (
+                    <a
+                      href={item.href}
+                      className="text-base font-bold text-primary-900 underline-offset-2 hover:text-secondary-500 hover:underline"
+                    >
+                      {item.value}
+                    </a>
+                  ) : (
+                    <span className="text-base font-bold text-primary-900">{item.value}</span>
+                  )}
                 </span>
               </li>
             ))}
@@ -156,21 +167,27 @@ export function Contact() {
               onExpire={() => setCaptchaToken(null)}
             />
 
-            {status === "success" && (
-              <p className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
-                Message envoyé ! Je te réponds dès que possible.
-              </p>
-            )}
-            {status === "captcha-required" && (
-              <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-700">
-                Merci de valider le captcha ci-dessus avant d'envoyer le message.
-              </p>
-            )}
-            {status === "error" && (
-              <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
-                Une erreur est survenue, réessaie ou contacte-moi directement par email.
-              </p>
-            )}
+            {/* Zone live toujours présente dans le DOM : les lecteurs d'écran annoncent le
+                message (succès, captcha manquant, erreur) dès qu'il y apparaît. */}
+            {/* empty:-mt-5 : vide, la zone compenserait sinon le gap-5 du formulaire et
+                ajouterait un espace inutile au-dessus du bouton. */}
+            <div role="status" aria-live="polite" className="empty:-mt-5">
+              {status === "success" && (
+                <p className="rounded-lg bg-green-50 px-4 py-3 text-sm text-green-700">
+                  Message envoyé ! Je vous réponds dès que possible.
+                </p>
+              )}
+              {status === "captcha-required" && (
+                <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-700">
+                  Merci de valider le captcha ci-dessus avant d'envoyer le message.
+                </p>
+              )}
+              {status === "error" && (
+                <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">
+                  Une erreur est survenue, réessayez ou contactez-moi directement par email.
+                </p>
+              )}
+            </div>
 
             <GlowButton
               type="submit"

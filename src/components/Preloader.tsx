@@ -45,7 +45,7 @@ function useLoadCounter(duration: number) {
 }
 
 /**
- * Écran de chargement plein écran, rejoué à chaque chargement complet de la page : le nom se
+ * Écran de chargement plein écran, joué une fois par session (cf. App.tsx) : le nom se
  * tape lettre par lettre façon machine à écrire (curseur clignotant compris) pendant qu'un
  * compteur défile de 0 à 100%, puis l'overlay s'efface (fondu + léger scale). Absent sous
  * `prefers-reduced-motion` — `onDone` est alors appelé immédiatement, le site s'affiche

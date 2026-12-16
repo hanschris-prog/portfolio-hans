@@ -3,11 +3,12 @@ import { useEffect, useRef, useState, type Ref } from "react";
 import { PROJECTS, type Project, type ProjectCategory } from "../data/projects";
 import { useInView } from "../hooks/useInView";
 
+// Filtres déduits des projets réellement présents (ordre d'apparition) : une catégorie sans
+// projet ("Conception graphique" pour l'instant) n'affiche plus de grille vide — elle
+// réapparaîtra d'elle-même dès qu'un projet de cette catégorie sera ajouté dans projects.ts.
 const FILTERS: Array<ProjectCategory | "Tout"> = [
   "Tout",
-  "UI/UX",
-  "Conception d'applications",
-  "Conception graphique",
+  ...Array.from(new Set(PROJECTS.map((p) => p.category))),
 ];
 
 /*
@@ -67,7 +68,7 @@ function ProjectCard({
           Le dégradé est aussi plus léger sous sm (photo visible en permanence, pas juste au survol) :
           à partir de sm il redevient plus sombre, comme avant, puisqu'il n'apparaît qu'au survol.
         */}
-        <div className="absolute inset-0 flex flex-col justify-end gap-3 bg-gradient-to-t from-primary-900/70 via-primary-900/35 to-transparent p-6 opacity-100 transition-opacity duration-300 sm:from-primary-900 sm:via-primary-900/75 sm:opacity-0 sm:group-hover:opacity-100">
+        <div className="absolute inset-0 flex flex-col justify-end gap-3 bg-gradient-to-t from-primary-900/70 via-primary-900/35 to-transparent p-6 opacity-100 transition-opacity duration-300 sm:from-primary-900 sm:via-primary-900/75 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
           <div className="space-y-1">
             <p className="font-display text-xl leading-tight font-bold text-white md:text-2xl">{project.title}</p>
             <p className="text-base text-primary-100 md:text-lg">{project.subtitle}</p>
@@ -194,6 +195,8 @@ export function Projects() {
             {FILTERS.map((label) => (
               <button
                 key={label}
+                type="button"
+                aria-pressed={filter === label}
                 onClick={() => setFilter(label)}
                 className={`rounded-lg px-5 py-3 font-display text-sm font-medium transition-colors md:text-base ${
                   filter === label
@@ -216,8 +219,8 @@ export function Projects() {
             <button
               type="button"
               onClick={() => setIsFilterOpen((open) => !open)}
-              aria-haspopup="listbox"
               aria-expanded={isFilterOpen}
+              aria-controls="project-filter-menu"
               className="flex h-11 w-full items-center justify-between rounded-lg bg-primary-600 px-5 font-display text-sm font-medium text-white"
             >
               {filter}
@@ -235,6 +238,7 @@ export function Projects() {
 
             {isFilterOpen && (
               <ul
+                id="project-filter-menu"
                 aria-label="Filtrer les projets par catégorie"
                 className="absolute inset-x-0 top-full z-20 mt-2 overflow-hidden rounded-lg border border-primary-500 bg-primary-600 shadow-xl"
               >
@@ -270,7 +274,7 @@ export function Projects() {
         </div>
 
         {/*
-          Mobile (< sm) : slider horizontal à défilement/snap, pour éviter d'empiler les 6
+          Mobile (< sm) : slider horizontal à défilement/snap, pour éviter d'empiler les
           cartes verticalement et allonger excessivement la page sur petit écran. À partir de
           sm, grille classique comme avant. La scrollbar native est masquée au profit des points
           de pagination ci-dessous (même pattern que le carrousel de témoignages).

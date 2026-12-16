@@ -32,7 +32,7 @@ function ServiceRow({ service, index }: { service: (typeof SERVICES)[number]; in
 
           <div className="flex max-w-[400px] flex-col gap-2">
             <p className="text-base text-[#bfbaad]">{service.description}</p>
-            <ArrowCta href="#contact">En savoir plus</ArrowCta>
+            <ArrowCta href="#contact">Demander un devis</ArrowCta>
           </div>
         </div>
       </div>

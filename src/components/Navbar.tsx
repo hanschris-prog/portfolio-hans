@@ -29,7 +29,7 @@ function ActiveDot({ layoutId, className = "" }: { layoutId: string; className?:
   );
 }
 
-export function Navbar({ onLogoClick }: { onLogoClick?: () => void }) {
+export function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeHref, setActiveHref] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -82,10 +82,7 @@ export function Navbar({ onLogoClick }: { onLogoClick?: () => void }) {
         <a
           href="#"
           aria-label="Accueil"
-          onClick={() => {
-            setIsMenuOpen(false);
-            onLogoClick?.();
-          }}
+          onClick={() => setIsMenuOpen(false)}
         >
           <img src={logoHansD} alt="Hans.D" className="h-8 w-auto" />
         </a>

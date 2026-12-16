@@ -119,10 +119,13 @@ function HeroText() {
  */
 function HeroTitle() {
   return (
-    <h1 className="text-center font-display text-[13vw] leading-[0.939] font-semibold whitespace-nowrap uppercase md:text-[min(10.9375vw,13.125rem)]">
+    <p
+      aria-hidden
+      className="text-center font-display text-[13vw] leading-[0.939] font-semibold whitespace-nowrap uppercase md:text-[min(10.9375vw,13.125rem)]"
+    >
       <span className="text-primary-500">UI/UX</span>{" "}
       <span className="text-secondary-100">DESIGNER</span>
-    </h1>
+    </p>
   );
 }
 
@@ -157,6 +160,13 @@ export function Hero({ isLoaded }: { isLoaded: boolean }) {
   return (
     <section ref={sectionRef} className="hero-section relative overflow-hidden pb-16 pt-24 md:pt-40 lg:pt-16 lg:pb-4">
       {/*
+        Un seul <h1> pour toute la page : les titres visuels mobile et desktop ci-dessous sont
+        deux mises en page du même texte (une seule affichée selon le breakpoint), donc rendus en
+        <p aria-hidden>. Ce titre invisible porte le nom + le métier pour le référencement et les
+        lecteurs d'écran.
+      */}
+      <h1 className="sr-only">Hans Dossou — UI/UX Designer</h1>
+      {/*
         Mobile / tablette (< lg) : titre "UI/UX" / "DESIGNER" à plat sur deux lignes (même
         traitement couleur que le desktop : UI/UX en primary-500 discret, DESIGNER en
         secondary-100), suivi de la photo (350x497, coins arrondis) qui remonte legèrement par
@@ -165,9 +175,9 @@ export function Hero({ isLoaded }: { isLoaded: boolean }) {
         photo dans le DOM (donc derrière elle à l'endroit où elles se chevauchent) avec une
         marge négative sur la photo, plutôt que le positionnement absolu utilisé en desktop.
         Pas de badge nom sur la photo : comme sur le desktop, "Hans DOSSOU" n'apparaît pas ici
-        (le nom reste visible dans la navbar). Dans cette maquette mobile, le Hero s'arrête au
-        paragraphe — les CTA et réseaux sociaux vivent ailleurs dans la page (CTA_Band, footer),
-        donc pas dupliqués ici. Le desktop (>= lg) garde sa composition en couches, inchangée.
+        (le nom reste visible dans la navbar). Le paragraphe est suivi des deux CTA empilés ; les
+        réseaux sociaux restent réservés au desktop. Le desktop (>= lg) garde sa composition en
+        couches, inchangée.
 
         Cascade d'entrée (fondu + translateY, staggerChildren) sur les 4 groupes — titre,
         portrait, paragraphe, boutons — chacun héritant des variants "hidden"/"visible" du
@@ -184,13 +194,14 @@ export function Hero({ isLoaded }: { isLoaded: boolean }) {
           1.0156) / letter-spacing 0 — même taille pour "UI/UX" et "DESIGNER" (seule la couleur
           les distingue, comme sur le titre desktop), fluide en vw et plafonnée à 64px.
         */}
-        <motion.h1
+        <motion.p
           variants={item}
+          aria-hidden
           className="text-center font-display leading-[1.0156] font-semibold tracking-[0px] uppercase"
         >
           <span className="block text-[min(18.2857vw,64px)] text-primary-500">UI/UX</span>
           <span className="block text-[min(18.2857vw,64px)] text-secondary-100">DESIGNER</span>
-        </motion.h1>
+        </motion.p>
 
         <motion.div
           variants={item}

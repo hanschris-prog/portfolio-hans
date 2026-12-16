@@ -21,7 +21,7 @@ export type ExperienceItem = {
 
 export const EXPERIENCE: ExperienceItem[] = [
   {
-    duration: "06 Mois",
+    duration: "04 Mois",
     role: "UI/UX Designer",
     period: "Oct 2024 – Jan 2025",
     description: "Conception de maquettes Hi-Fi d'application mobile.",
@@ -29,9 +29,9 @@ export const EXPERIENCE: ExperienceItem[] = [
     logoAlt: "Maxmagic",
   },
   {
-    duration: "03 Mois",
+    duration: "02 Mois",
     role: "Graphiste & UI/UX Designer",
-    period: "Juil 2025 - Août 2025",
+    period: "Juil 2025 – Août 2025",
     description: "Application de tâches sur des sites WordPress, conception Figma et création de quelques supports digitaux.",
     logo: logoSpecialtouch,
     logoAlt: "Special Touch",

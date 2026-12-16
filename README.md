@@ -17,12 +17,15 @@ Sections implémentées et vérifiées contre la maquette Figma : Hero, Stats, P
 
 ## À faire
 
-- **Image de partage** : déposer `public/og-image.jpg` (1200×630), référencée dans `index.html` pour les aperçus LinkedIn/WhatsApp/Twitter.
+- **Projet graphique** : aucun projet de catégorie « Conception graphique » pour l'instant (le filtre est masqué tant qu'il n'y en a pas, il réapparaît dès qu'un projet est ajouté dans [projects.ts](src/data/projects.ts)).
+- **CV** : `public/cv-hans-dossou.pdf` pèse 2,2 Mo — le réexporter compressé (objectif < 500 Ko).
 - **Témoignages** : d'autres avis peuvent être ajoutés dans [testimonials.ts](src/data/testimonials.ts).
 - **CSP** : `vercel.json` envoie `Content-Security-Policy-Report-Only` ; une fois vérifié en prod qu'aucune ressource légitime n'est bloquée, le renommer en `Content-Security-Policy`.
 - **Détail cosmétique** : Figma contient la coquille « Mes points fort » ; le code garde « Mes points forts ».
 
 ## Notes
+
+Le domaine canonique est `https://www.mrhansdossou.online/` (utilisé dans `index.html`, `public/robots.txt` et `public/sitemap.xml`).
 
 Design tokens (couleurs, fonts) synchronisés depuis Figma dans `src/index.css` (`@theme`). Tous les assets Figma utilisés sont dans `src/assets/figma/`.
 
