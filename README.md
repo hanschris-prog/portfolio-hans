@@ -20,10 +20,11 @@ Sections implémentées et vérifiées contre la maquette Figma : Hero, Stats, P
 - **Projet graphique** : aucun projet de catégorie « Conception graphique » pour l'instant (le filtre est masqué tant qu'il n'y en a pas, il réapparaît dès qu'un projet est ajouté dans [projects.ts](src/data/projects.ts)).
 - **CV** : `public/cv-hans-dossou.pdf` pèse 2,2 Mo — le réexporter compressé (objectif < 500 Ko).
 - **Témoignages** : d'autres avis peuvent être ajoutés dans [testimonials.ts](src/data/testimonials.ts).
-- **CSP** : `vercel.json` envoie `Content-Security-Policy-Report-Only` ; une fois vérifié en prod qu'aucune ressource légitime n'est bloquée, le renommer en `Content-Security-Policy`.
 - **Détail cosmétique** : Figma contient la coquille « Mes points fort » ; le code garde « Mes points forts ».
 
 ## Notes
+
+La CSP (`vercel.json`) est appliquée : tout nouveau service externe (script, police, API, iframe) doit y être ajouté, sinon le navigateur le bloque. En cas de souci, repasser l'en-tête en `Content-Security-Policy-Report-Only` le temps de corriger.
 
 Le domaine canonique est `https://www.mrhansdossou.online/` (utilisé dans `index.html`, `public/robots.txt` et `public/sitemap.xml`).
 
