@@ -4,6 +4,10 @@ from django.utils.html import format_html
 
 from . import media, models
 
+admin.site.site_header = "Hans Dossou · Admin"
+admin.site.site_title = "Admin portfolio"
+admin.site.index_title = "Contenu du portfolio"
+
 
 def upload_form(model_class, attribute, label, prepare, required=False):
     """Formulaire avec un champ d'envoi qui remplace le fichier `attribute` du modèle."""
@@ -67,3 +71,31 @@ class SiteSettingsAdmin(admin.ModelAdmin):
 
     def has_delete_permission(self, request, obj=None):
         return False
+
+
+@admin.register(models.ContactMessage)
+class ContactMessageAdmin(admin.ModelAdmin):
+    list_display = ["name", "subject", "email", "created", "read"]
+    list_filter = ["read", "created"]
+    search_fields = ["name", "email", "subject", "message"]
+    date_hierarchy = "created"
+    fields = ["name", "email", "phone", "subject", "message", "created", "read"]
+    readonly_fields = ["name", "email", "phone", "subject", "message", "created"]
+    actions = ["mark_read", "mark_unread"]
+
+    def has_add_permission(self, request):
+        return False
+
+    def change_view(self, request, object_id, form_url="", extra_context=None):
+        # Ouvrir un message le marque comme lu.
+        if request.method == "GET" and str(object_id).isdigit():
+            models.ContactMessage.objects.filter(pk=object_id, read=False).update(read=True)
+        return super().change_view(request, object_id, form_url, extra_context)
+
+    @admin.action(description="Marquer comme lus")
+    def mark_read(self, request, queryset):
+        queryset.update(read=True)
+
+    @admin.action(description="Marquer comme non lus")
+    def mark_unread(self, request, queryset):
+        queryset.update(read=False)

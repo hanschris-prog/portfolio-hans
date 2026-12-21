@@ -151,3 +151,25 @@ class SiteSettings(models.Model):
 
     def __str__(self):
         return "Informations générales"
+
+
+class ContactMessage(models.Model):
+    """Message envoyé par le formulaire de contact du site (en plus de l'e-mail Web3Forms)."""
+
+    name = models.CharField("nom", max_length=120)
+    email = models.EmailField("e-mail", max_length=200)
+    phone = models.CharField("téléphone", max_length=40, blank=True)
+    subject = models.CharField("objet", max_length=200, blank=True)
+    message = models.TextField("message", max_length=5000)
+    created = models.DateTimeField("reçu le", auto_now_add=True, db_index=True)
+    read = models.BooleanField("lu", default=False)
+    # Empreinte de l'adresse IP (pas l'adresse elle-même) : sert seulement à limiter le spam.
+    sender_hash = models.CharField(max_length=64, editable=False, db_index=True)
+
+    class Meta:
+        verbose_name = "message de contact"
+        verbose_name_plural = "messages de contact"
+        ordering = ["-created"]
+
+    def __str__(self):
+        return f"{self.name} — {self.subject or 'sans objet'}"

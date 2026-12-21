@@ -7,5 +7,6 @@ from portfolio import views
 urlpatterns = [
     path("api/content", views.content),
     path("api/media/<uuid:pk>", views.media_file),
+    path("api/contact", views.contact),
     path(f"{settings.ADMIN_PATH}/", admin.site.urls),
 ]

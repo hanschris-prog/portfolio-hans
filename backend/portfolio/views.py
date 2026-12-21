@@ -1,10 +1,24 @@
-"""API publique en lecture seule : ne renvoie que ce qui est affiché sur le site."""
+"""API publique : lecture du contenu affiché sur le site, et réception des messages de contact."""
 
+import hashlib
+import json
+import os
+from datetime import timedelta
+
+from django.conf import settings
+from django.core.exceptions import ValidationError
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
-from django.views.decorators.http import require_safe
+from django.utils import timezone
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST, require_safe
 
 from . import models
+
+# Limites anti-spam du formulaire de contact.
+CONTACT_MAX_BODY = 20_000
+CONTACT_PER_SENDER_PER_HOUR = 5
+CONTACT_PER_DAY = 200
 
 
 def visible(model):
@@ -81,3 +95,53 @@ def media_file(request, pk):
     if media.content_type == "application/pdf":
         response["Content-Disposition"] = 'attachment; filename="CV-Hans-Dossou.pdf"'
     return response
+
+
+def sender_hash(request):
+    if os.environ.get("VERCEL"):
+        # Vercel réécrit cet en-tête avec l'adresse réelle du visiteur.
+        address = request.META.get("HTTP_X_FORWARDED_FOR", "").split(",")[0].strip()
+    else:
+        address = request.META.get("REMOTE_ADDR", "")
+    return hashlib.sha256(f"{settings.SECRET_KEY}:{address}".encode()).hexdigest()
+
+
+def text(data, key, limit):
+    value = data.get(key, "")
+    return value.strip()[:limit] if isinstance(value, str) else ""
+
+
+# Pas de jeton CSRF : la vue n'utilise ni session ni cookie, elle ne fait qu'enregistrer un message.
+@csrf_exempt
+@require_POST
+def contact(request):
+    if len(request.body) > CONTACT_MAX_BODY:
+        return JsonResponse({"ok": False}, status=413)
+    try:
+        data = json.loads(request.body)
+    except ValueError:
+        return JsonResponse({"ok": False}, status=400)
+    if not isinstance(data, dict):
+        return JsonResponse({"ok": False}, status=400)
+
+    sender = sender_hash(request)
+    now = timezone.now()
+    recent = models.ContactMessage.objects.filter(created__gte=now - timedelta(hours=1), sender_hash=sender)
+    today = models.ContactMessage.objects.filter(created__gte=now - timedelta(days=1))
+    if recent.count() >= CONTACT_PER_SENDER_PER_HOUR or today.count() >= CONTACT_PER_DAY:
+        return JsonResponse({"ok": False}, status=429)
+
+    message = models.ContactMessage(
+        name=text(data, "nom_complet", 120),
+        email=text(data, "email", 200),
+        phone=text(data, "phone", 40),
+        subject=text(data, "objet", 200),
+        message=text(data, "message", 5000),
+        sender_hash=sender,
+    )
+    try:
+        message.full_clean()
+    except ValidationError:
+        return JsonResponse({"ok": False}, status=400)
+    message.save()
+    return JsonResponse({"ok": True}, status=201)

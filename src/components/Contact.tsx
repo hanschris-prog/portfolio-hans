@@ -85,6 +85,20 @@ export function Contact() {
       const result = await response.json();
 
       if (result.success) {
+        // Copie du message dans l'espace d'administration (backend/). Sans incidence pour le
+        // visiteur : l'e-mail est déjà parti, un échec ici ne change pas le message affiché.
+        fetch("/api/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nom_complet: payload.nom_complet,
+            email: payload.email,
+            phone: payload.phone,
+            objet: payload.objet,
+            message: payload.message,
+          }),
+          keepalive: true,
+        }).catch(() => {});
         setStatus("success");
         form.reset();
       } else {
