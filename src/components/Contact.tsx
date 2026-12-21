@@ -7,7 +7,7 @@ import waves1 from "../assets/figma/waves-1.svg";
 import waves2 from "../assets/figma/waves-2.svg";
 import sendIcon from "../assets/figma/send-icon.svg";
 import { InputField, PhoneField, TextareaField } from "./ui/FormField";
-import { WHATSAPP_URL } from "../data/contact";
+import { useContent, whatsappUrl } from "../data/content";
 import { GlowButton } from "./ui/GlowButton";
 
 // Clé d'accès web3forms (app.web3forms.com) liée à l'email doshans.designer@yahoo.com.
@@ -20,20 +20,20 @@ const WEB3FORMS_ACCESS_KEY = "d4ea14aa-2ec9-488e-b5e9-93d1a9492931";
 // à moi, elle est identique pour tous les comptes web3forms free.
 const HCAPTCHA_SITE_KEY = "50b2fe65-b00b-4b9e-ad62-3ba471098be2";
 
-// `href` : email et téléphone cliquables (mailto:/tel:), pour ouvrir directement l'app mail ou
-// le composeur sur mobile. L'adresse n'a pas de lien.
-const CONTACT_INFO: Array<{ icon: string; label: string; value: string; href?: string }> = [
-  { icon: iconMail, label: "Email", value: "doshans.designer@yahoo.com", href: "mailto:doshans.designer@yahoo.com" },
-  { icon: iconPhone, label: "Téléphone", value: "+229 0166869870", href: "tel:+2290166869870" },
-  { icon: iconMapPin, label: "Adresse", value: "Cotonou, Bénin" },
-];
-
 type SubmitStatus = "idle" | "sending" | "success" | "error" | "captcha-required";
 
 export function Contact() {
   const [status, setStatus] = useState<SubmitStatus>("idle");
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const captchaRef = useRef<HCaptcha>(null);
+  const { settings } = useContent();
+  // Email et téléphone cliquables (mailto:/tel:), pour ouvrir directement l'app mail ou le
+  // composeur sur mobile. L'adresse n'a pas de lien.
+  const contactInfo: Array<{ icon: string; label: string; value: string; href?: string }> = [
+    { icon: iconMail, label: "Email", value: settings.email, href: `mailto:${settings.email}` },
+    { icon: iconPhone, label: "Téléphone", value: settings.phone, href: `tel:${settings.phone.replace(/[^+\d]/g, "")}` },
+    { icon: iconMapPin, label: "Adresse", value: settings.address },
+  ];
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -117,7 +117,7 @@ export function Contact() {
           </div>
 
           <ul className="flex flex-col gap-6">
-            {CONTACT_INFO.map((item) => (
+            {contactInfo.map((item) => (
               <li key={item.label} className="flex items-center gap-4">
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary-400">
                   <img src={item.icon} alt="" className="size-5" />
@@ -202,7 +202,7 @@ export function Contact() {
           <p className="mt-4 text-center text-xs text-primary-400">
             ou{" "}
             <a
-              href={`${WHATSAPP_URL}?text=${encodeURIComponent(
+              href={`${whatsappUrl(settings.whatsapp)}?text=${encodeURIComponent(
                 "Bonjour Hans, je vous contacte depuis votre portfolio.",
               )}`}
               target="_blank"

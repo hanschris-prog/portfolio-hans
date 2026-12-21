@@ -1,4 +1,18 @@
 {
+  "services": {
+    "site": { "root": "." },
+    "admin": { "root": "backend" }
+  },
+  "rewrites": [
+    { "source": "/", "destination": { "service": "site" } },
+    { "source": "/index.html", "destination": { "service": "site" } },
+    { "source": "/assets/(.*)", "destination": { "service": "site" } },
+    {
+      "source": "/(favicon\\.ico|favicon-16x16\\.png|favicon-32x32\\.png|favicon-48x48\\.png|apple-touch-icon\\.png|og-image\\.jpg|robots\\.txt|sitemap\\.xml|cv-hans-dossou\\.pdf)",
+      "destination": { "service": "site" }
+    },
+    { "source": "/(.*)", "destination": { "service": "admin" } }
+  ],
   "headers": [
     {
       "source": "/(.*)",

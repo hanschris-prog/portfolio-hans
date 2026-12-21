@@ -1,0 +1,7 @@
+django
+django-otp
+django-axes[ipware]
+qrcode
+pillow
+dj-database-url
+psycopg[binary]

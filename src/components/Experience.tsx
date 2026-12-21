@@ -1,6 +1,6 @@
 import profilePhoto from "../assets/figma/profile-photo.webp";
 import iconDownload from "../assets/figma/icon-download.svg";
-import { EXPERIENCE } from "../data/experience";
+import { useContent } from "../data/content";
 import { useInView } from "../hooks/useInView";
 import { GlowButton } from "./ui/GlowButton";
 
@@ -10,6 +10,7 @@ import { GlowButton } from "./ui/GlowButton";
  * du CV — reconstruite depuis le node Figma "experience-timeline-redesign".
  */
 export function Experience() {
+  const { experiences, settings } = useContent();
   // La ligne de progression se remplit de 0% à 77% quand la section entre dans le viewport,
   // plutôt que d'être figée à 77% dès le chargement — donne l'impression que le parcours "se
   // construit".
@@ -28,8 +29,8 @@ export function Experience() {
         <div className="flex flex-col gap-8">
           {/* points + ligne de progression — décoratifs, desktop uniquement */}
           <div className="hidden sm:grid sm:grid-cols-3 sm:gap-10">
-            {EXPERIENCE.map((item) => (
-              <span key={`${item.role}-dot`} aria-hidden className="size-2.5 rounded-full bg-secondary-500" />
+            {experiences.slice(0, 3).map((item) => (
+              <span key={`${item.role}-${item.period}`} aria-hidden className="size-2.5 rounded-full bg-secondary-500" />
             ))}
           </div>
           <div className="relative hidden h-px bg-primary-600 sm:block" aria-hidden>
@@ -40,8 +41,8 @@ export function Experience() {
           </div>
 
           <ol className="grid grid-cols-1 gap-10 sm:grid-cols-3">
-            {EXPERIENCE.map((item) => (
-              <li key={item.role} className="flex flex-col gap-4">
+            {experiences.map((item) => (
+              <li key={`${item.role}-${item.period}`} className="flex flex-col gap-4">
                 <span className="h-1.5 w-10 rounded-full bg-secondary-500 sm:hidden" aria-hidden />
                 {/*
                   Mobile (< sm) uniquement : logo affiché sur la ligne du badge de durée, pour
@@ -72,7 +73,7 @@ export function Experience() {
                         loading="lazy"
                         src={item.logo}
                         alt={item.logoAlt}
-                        className={`${item.logoHeightClass ?? "h-9"} w-auto object-contain opacity-90`}
+                        className={`${item.largeLogo ? "h-16" : "h-9"} w-auto object-contain opacity-90`}
                       />
                     )}
                   </span>
@@ -94,7 +95,7 @@ export function Experience() {
             période de chaque entrée (cf. ci-dessus), donc pas dupliqué ici.
           */}
           <div className="hidden items-center gap-8 sm:grid sm:grid-cols-3">
-            {EXPERIENCE.map((item) =>
+            {experiences.map((item) =>
               item.onLightCard ? (
                 <span key={item.logoAlt} className="w-fit rounded-lg bg-white p-2">
                   <img
@@ -133,7 +134,7 @@ export function Experience() {
             </p>
           </div>
           <GlowButton
-            href="/cv-hans-dossou.pdf"
+            href={settings.cvUrl}
             download="CV-Hans-Dossou.pdf"
             className="w-full min-h-11"
             icon={<img loading="lazy" src={iconDownload} alt="" className="size-4" />}
@@ -160,7 +161,7 @@ export function Experience() {
             </div>
           </div>
           <GlowButton
-            href="/cv-hans-dossou.pdf"
+            href={settings.cvUrl}
             download="CV-Hans-Dossou.pdf"
             size="sm"
             icon={<img loading="lazy" src={iconDownload} alt="" className="size-4" />}

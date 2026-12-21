@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
-import { TESTIMONIALS } from "../data/testimonials";
+import { useContent } from "../data/content";
+import type { SiteContent } from "../data/mergeContent";
 import { useInView } from "../hooks/useInView";
 
 function StarRating({ count = 5 }: { count?: number }) {
@@ -14,7 +15,7 @@ function StarRating({ count = 5 }: { count?: number }) {
   );
 }
 
-function TestimonialCard({ name, role, location, quote, avatar }: (typeof TESTIMONIALS)[number]) {
+function TestimonialCard({ name, role, location, quote, avatar }: SiteContent["testimonials"][number]) {
   return (
     <figure className="relative flex min-h-[361px] w-[378px] max-w-full flex-col gap-3 rounded-[40px] bg-white p-6 text-text-500 shadow-xl">
       <div className="flex items-center gap-3.5">
@@ -63,16 +64,17 @@ function getStackStyle(index: number, total: number): CSSProperties {
 }
 
 export function Testimonials() {
+  const { testimonials } = useContent();
   // Reveal appliqué au conteneur de section entier, pas carte par carte : les cartes de la pile
   // desktop ont déjà leur propre `transform` inline (rotate + translateY, effet éventail) —
   // ajouter un second transform de reveal par carte l'écraserait.
   const { ref: revealRef, isVisible } = useInView<HTMLDivElement>({ threshold: 0.1 });
 
   // Emplacement "carte à venir" désactivé pour l'instant : on masque la 3e place tant qu'il
-  // n'y a que 2 témoignages réels. Dès qu'un 3e sera ajouté à TESTIMONIALS, il prendra sa place
-  // naturellement (repasser à `Math.max(0, 3 - TESTIMONIALS.length)` pour réafficher un espace réservé).
+  // n'y a que 2 témoignages réels. Dès qu'un 3e sera ajouté, il prendra sa place
+  // naturellement (repasser à `Math.max(0, 3 - testimonials.length)` pour réafficher un espace réservé).
   const missingSlots = 0;
-  const totalCards = TESTIMONIALS.length + missingSlots;
+  const totalCards = testimonials.length + missingSlots;
   const activeDot = Math.floor((totalCards - 1) / 2); // pile desktop : point central, décoratif
 
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -99,16 +101,18 @@ export function Testimonials() {
 
     cardRefs.current.forEach((card) => card && observer.observe(card));
     return () => observer.disconnect();
-  }, []);
+  }, [testimonials]);
 
   const scrollToCard = (index: number) => {
     cardRefs.current[index]?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
   const mobileItems = [
-    ...TESTIMONIALS.map((t) => <TestimonialCard key={t.name} {...t} />),
+    ...testimonials.map((t) => <TestimonialCard key={t.name} {...t} />),
     ...Array.from({ length: missingSlots }).map((_, i) => <PlaceholderCard key={`placeholder-${i}`} />),
   ];
+
+  if (testimonials.length === 0) return null;
 
   return (
     <section className="bg-primary-900 px-6 py-16 md:px-[170px] lg:py-24">
@@ -121,7 +125,7 @@ export function Testimonials() {
         {/* Desktop / tablette : pile éventail statique */}
         <div className="hidden w-full flex-col items-center gap-6 sm:flex">
           <div className="flex w-full flex-nowrap items-center justify-center gap-8 py-6">
-            {TESTIMONIALS.map((t, i) => (
+            {testimonials.map((t, i) => (
               <div
                 key={t.name}
                 className="min-w-0 [transform:rotate(var(--card-rotate))_translateY(var(--card-translate-y))]"
@@ -134,7 +138,7 @@ export function Testimonials() {
               <div
                 key={i}
                 className="min-w-0 [transform:rotate(var(--card-rotate))_translateY(var(--card-translate-y))]"
-                style={getStackStyle(TESTIMONIALS.length + i, totalCards)}
+                style={getStackStyle(testimonials.length + i, totalCards)}
               >
                 <PlaceholderCard />
               </div>

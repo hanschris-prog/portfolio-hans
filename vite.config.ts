@@ -10,5 +10,11 @@ export default defineConfig({
     // "Blocked request" pour tout Host qu'il ne reconnaît pas, ce qui bloquait le
     // partage temporaire du serveur de dev via un tunnel public.
     allowedHosts: [".loca.lt"],
+    // En local, l'API vient du serveur Django (backend/).
+    proxy: { "/api": "http://127.0.0.1:8000" },
+    // Le code et les dépendances Python ne concernent pas le serveur du site.
+    watch: { ignored: ["**/backend/**"] },
   },
+  // Sans ça, Vite analyse aussi les gabarits HTML de Django dans backend/.venv.
+  optimizeDeps: { entries: ["index.html"] },
 })

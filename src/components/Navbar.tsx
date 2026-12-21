@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import logoHansD from "../assets/figma/logo-hansd.svg";
-import { WHATSAPP_URL } from "../data/contact";
+import { useContent, whatsappUrl } from "../data/content";
 import { GlowButton } from "./ui/GlowButton";
 
 const NAV_LINKS = [
@@ -30,6 +30,7 @@ function ActiveDot({ layoutId, className = "" }: { layoutId: string; className?:
 }
 
 export function Navbar() {
+  const { settings } = useContent();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [activeHref, setActiveHref] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement>(null);
@@ -114,7 +115,7 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-3">
-          <GlowButton href={WHATSAPP_URL} size="sm">
+          <GlowButton href={whatsappUrl(settings.whatsapp)} size="sm">
             Discutons-en
           </GlowButton>
 

@@ -6,7 +6,7 @@ import iconFacebook from "../assets/figma/icon-facebook.svg";
 import iconInstagram from "../assets/figma/icon-instagram.svg";
 import iconLinkedin from "../assets/figma/icon-linkedin.svg";
 import iconWhatsapp from "../assets/figma/icon-whatsapp.svg";
-import { WHATSAPP_URL } from "../data/contact";
+import { useContent, whatsappUrl } from "../data/content";
 import { GlowButton } from "./ui/GlowButton";
 import { SocialLink } from "./ui/SocialLink";
 import { Typewriter } from "./ui/Typewriter";
@@ -39,45 +39,18 @@ function useRevealVariants(targetOpacity = 1): Variants {
   };
 }
 
-const SOCIAL_LINKS = [
-  {
-    label: "LinkedIn",
-    href: "https://www.linkedin.com/in/hans-dossou-649687342/",
-    icon: iconLinkedin,
-  },
-  {
-    label: "WhatsApp",
-    href: WHATSAPP_URL,
-    icon: iconWhatsapp,
-  },
-  {
-    label: "Instagram",
-    href: "https://www.instagram.com/hans_keyz01?igsh=MW9rMWd6cWpidTF1aA%3D%3D&utm_source=qr",
-    icon: iconInstagram,
-  },
-  {
-    label: "Facebook",
-    href: "https://www.facebook.com/hansdossou.silv/",
-    icon: iconFacebook,
-  },
-];
-
-const TYPEWRITER_WORDS = ["Créativité", "Construire", "Designer"];
-
 /**
  * Paragraphe + "PARLONS DE [mot]" + boutons CTA — le bloc de texte de gauche.
  * Partagé entre la mise en page mobile (flux normal) et desktop (couche absolue),
  * seul son conteneur change de positionnement selon le breakpoint.
  */
 function HeroText() {
+  const { settings } = useContent();
+
   return (
     <>
       <p className="text-left text-lg text-primary-100 md:text-2xl">
-        Designer UI/UX passionné, j'accompagne entreprises et entrepreneurs dans
-        la création d'expériences digitales à fort impact. De la conception à
-        l'intégration front-end, appuyée par l'IA et un prompt engineering
-        maîtrisé, je livre des interfaces intuitives et un branding cohérent,
-        plus vite et sans compromis sur la qualité.
+        {settings.heroText}
       </p>
 
       <div>
@@ -91,7 +64,7 @@ function HeroText() {
         <p className="flex flex-nowrap items-baseline gap-2 font-normal text-2xl leading-[0.89] whitespace-nowrap text-primary-100 sm:text-3xl md:text-4xl lg:text-[min(2.604vw,50px)]">
           PARLONS DE
           <Typewriter
-            words={TYPEWRITER_WORDS}
+            words={settings.typewriterWords}
             className="text-primary-400 uppercase"
           />
         </p>
@@ -100,7 +73,7 @@ function HeroText() {
       <div className="flex flex-wrap gap-[27px]">
         <GlowButton href="#contact">Discuter maintenant</GlowButton>
         <GlowButton
-          href="/cv-hans-dossou.pdf"
+          href={settings.cvUrl}
           download="CV-Hans-Dossou.pdf"
           icon={<img src={iconDownload} alt="" className="size-6" />}
         >
@@ -134,9 +107,17 @@ function HeroPortrait({ className = "rounded-t-full" }: { className?: string }) 
 }
 
 function HeroSocialLinks() {
+  const { settings } = useContent();
+  const links = [
+    { label: "LinkedIn", href: settings.linkedin, icon: iconLinkedin },
+    { label: "WhatsApp", href: whatsappUrl(settings.whatsapp), icon: iconWhatsapp },
+    { label: "Instagram", href: settings.instagram, icon: iconInstagram },
+    { label: "Facebook", href: settings.facebook, icon: iconFacebook },
+  ];
+
   return (
     <>
-      {SOCIAL_LINKS.map((link) => (
+      {links.map((link) => (
         <SocialLink key={link.label} {...link} />
       ))}
     </>
@@ -144,6 +125,7 @@ function HeroSocialLinks() {
 }
 
 export function Hero({ isLoaded }: { isLoaded: boolean }) {
+  const { settings } = useContent();
   const item = useRevealVariants();
   const wordmarkItem = useRevealVariants(0.1); // filigrane décoratif, reste à opacité 10% une fois révélé
 
@@ -214,10 +196,7 @@ export function Hero({ isLoaded }: { isLoaded: boolean }) {
           variants={item}
           className="hero-mobile-text mt-6 max-w-full text-justify font-sans text-[15px] leading-[22px] break-words text-primary-100 [text-wrap:pretty]"
         >
-          Designer UI/UX passionné, j'accompagne entreprises et entrepreneurs dans la création
-          d'expériences digitales à fort impact. De la conception à l'intégration front-end,
-          appuyée par l'IA et un prompt engineering maîtrisé, je livre des interfaces intuitives
-          et un branding cohérent, plus vite et sans compromis sur la qualité.
+          {settings.heroText}
         </motion.p>
 
         {/*
@@ -230,7 +209,7 @@ export function Hero({ isLoaded }: { isLoaded: boolean }) {
             Discuter maintenant
           </GlowButton>
           <GlowButton
-            href="/cv-hans-dossou.pdf"
+            href={settings.cvUrl}
             download="CV-Hans-Dossou.pdf"
             size="sm"
             icon={<img src={iconDownload} alt="" className="size-5" />}

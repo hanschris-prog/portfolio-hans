@@ -13,10 +13,8 @@ export type ExperienceItem = {
    * directement sur le fond sombre de la section sans carte claire derrière,
    * contrairement aux 2 autres logos qui sont déjà blancs/transparents. */
   onLightCard?: boolean;
-  /** Override de hauteur (classe Tailwind) pour le logo affiché sur la ligne de durée
-   * en mobile — KPS Groupe est un logo très large/plat (861x356), donc à hauteur égale
-   * (h-9 par défaut) il paraît beaucoup plus petit que les logos plus carrés. */
-  logoHeightClass?: string;
+  /** Logo très large et plat (KPS Groupe) : affiché plus haut sur mobile. */
+  largeLogo?: boolean;
 };
 
 export const EXPERIENCE: ExperienceItem[] = [
@@ -44,6 +42,6 @@ export const EXPERIENCE: ExperienceItem[] = [
     description: "Création et conception de maquettes Hi-Fi avec Figma, et intégration de maquettes avec l'IA.",
     logo: logoKpsgroupe,
     logoAlt: "KPS Groupe",
-    logoHeightClass: "h-16",
+    largeLogo: true,
   },
 ];

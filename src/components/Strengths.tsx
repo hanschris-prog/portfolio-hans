@@ -8,26 +8,29 @@ import iconBrush from "../assets/figma/icon-brush.svg";
 import iconImage from "../assets/figma/icon-image.svg";
 import iconAiLayout from "../assets/figma/icon-ai-layout.svg";
 import iconSparkles from "../assets/figma/icon-sparkles.svg";
+import { useContent } from "../data/content";
 import { useInView } from "../hooks/useInView";
 
-const STRENGTHS = [
-  { icon: iconUsers, label: "Expérience & Design d'interface (UX/UI)" },
-  { icon: iconPenTool, label: "Création d'identité visuelle" },
-  { icon: iconStar, label: "Branding & Image de marque" },
-  { icon: iconLayout, label: "Design System" },
-  { icon: iconLayers, label: "Maquettage & Prototypage" },
-  { icon: iconBrush, label: "Direction artistique" },
-  { icon: iconImage, label: "Graphisme & Illustration" },
-  { icon: iconAiLayout, label: "Intégration maquette avec IA" },
-  { icon: iconSparkles, label: "Prompting IA" },
-];
+const ICONS: Record<string, string> = {
+  users: iconUsers,
+  "pen-tool": iconPenTool,
+  star: iconStar,
+  layout: iconLayout,
+  layers: iconLayers,
+  brush: iconBrush,
+  image: iconImage,
+  "ai-layout": iconAiLayout,
+  sparkles: iconSparkles,
+};
+
+type Strength = { icon: string; label: string };
 
 /** Carte compacte icône en haut / libellé en bas, pour la grille mobile 2 colonnes (< sm). */
-function StrengthCardMobile({ item }: { item: (typeof STRENGTHS)[number] }) {
+function StrengthCardMobile({ item }: { item: Strength }) {
   return (
     <div className="flex flex-col items-center justify-center gap-3 rounded-xl bg-white p-4 text-center drop-shadow-[0px_4px_6px_rgba(0,0,0,0.05)]">
       <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-secondary-500 bg-white">
-        <img src={item.icon} alt="" className="size-5" />
+        <img src={ICONS[item.icon] ?? iconStar} alt="" className="size-5" />
       </span>
       <p className="text-[13px] leading-tight text-primary-900">{item.label}</p>
     </div>
@@ -39,7 +42,7 @@ function StrengthCardMobile({ item }: { item: (typeof STRENGTHS)[number] }) {
  * viewport (wrapper `.reveal` séparé) + légère élévation au survol (motion.div, whileHover) —
  * même séparation reveal/hover que Projects.tsx pour ne pas faire concurrence sur `transform`.
  */
-function StrengthCard({ item, index }: { item: (typeof STRENGTHS)[number]; index: number }) {
+function StrengthCard({ item, index }: { item: Strength; index: number }) {
   const { ref, isVisible } = useInView<HTMLDivElement>({ threshold: 0.15 });
 
   return (
@@ -54,7 +57,7 @@ function StrengthCard({ item, index }: { item: (typeof STRENGTHS)[number]; index
         className="flex flex-col items-center justify-center gap-8 rounded-2xl bg-white p-10 text-center drop-shadow-[0px_4px_6px_rgba(0,0,0,0.05)]"
       >
         <div className="flex size-20 items-center justify-center rounded-full border border-secondary-500 bg-white">
-          <img src={item.icon} alt="" className="size-8" />
+          <img src={ICONS[item.icon] ?? iconStar} alt="" className="size-8" />
         </div>
         <p className="text-2xl leading-tight text-primary-900">{item.label}</p>
       </motion.div>
@@ -63,6 +66,7 @@ function StrengthCard({ item, index }: { item: (typeof STRENGTHS)[number]; index
 }
 
 export function Strengths() {
+  const { strengths } = useContent();
   const { ref: titleRef, isVisible: titleVisible } = useInView<HTMLHeadingElement>({ threshold: 0.3 });
 
   return (
@@ -81,13 +85,13 @@ export function Strengths() {
           seul sur une 5e rangée). À partir de sm, grille classique comme avant.
         */}
         <div className="grid grid-cols-2 gap-3 sm:hidden">
-          {STRENGTHS.map((item) => (
+          {strengths.map((item) => (
             <StrengthCardMobile key={item.label} item={item} />
           ))}
         </div>
 
         <div className="hidden gap-5 sm:grid sm:grid-cols-2 lg:grid-cols-4">
-          {STRENGTHS.map((item, i) => (
+          {strengths.map((item, i) => (
             <StrengthCard key={item.label} item={item} index={i} />
           ))}
         </div>

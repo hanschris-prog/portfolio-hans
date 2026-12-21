@@ -1,10 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-
-const STATS = [
-  { value: "02", suffix: "+", label: "Années d'expérience", labelMobile: "Expérience" },
-  { value: "20", suffix: "+", label: "Projets réussis terminés", labelMobile: "Projets réussis" },
-  { value: "95", suffix: "%", label: "Taux de Satisfaction Client", labelMobile: "Satisfaction" },
-];
+import { useContent } from "../data/content";
 
 /** Fait défiler `target` de 0 jusqu'à sa valeur finale une fois `start` passé à true. */
 function useCountUp(target: number, start: boolean) {
@@ -32,6 +27,7 @@ function useCountUp(target: number, start: boolean) {
 }
 
 export function Stats() {
+  const { stats } = useContent();
   const sectionRef = useRef<HTMLElement>(null);
   const [start, setStart] = useState(false);
 
@@ -63,7 +59,7 @@ export function Stats() {
         raccourcis ("Expérience" plutôt que "Années d'expérience", etc).
       */}
       <div className="grid grid-cols-3 divide-x divide-white/10 border-y border-white/10 px-5 py-4 lg:hidden">
-        {STATS.map((stat) => (
+        {stats.map((stat) => (
           <div key={stat.label} className="flex flex-col items-center gap-1 text-center">
             <MobileStatValue value={stat.value} suffix={stat.suffix} start={start} />
             <p className="font-sans text-[min(2.82vw,11px)] text-primary-100">{stat.labelMobile}</p>
@@ -77,7 +73,7 @@ export function Stats() {
       */}
       <div className="hidden py-8 lg:block">
         <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-center gap-x-[min(20.5208vw,394px)] gap-y-8 px-6 text-center text-white">
-          {STATS.map((stat) => (
+          {stats.map((stat) => (
             <div key={stat.label} className="flex flex-col items-center gap-5">
               <DesktopStatValue value={stat.value} suffix={stat.suffix} start={start} />
               <p className="max-w-[210px] text-sm font-semibold opacity-60">{stat.label}</p>

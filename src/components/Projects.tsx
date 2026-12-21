@@ -1,15 +1,8 @@
 import { motion } from "motion/react";
-import { useEffect, useRef, useState, type Ref } from "react";
-import { PROJECTS, type Project, type ProjectCategory } from "../data/projects";
+import { useEffect, useMemo, useRef, useState, type Ref } from "react";
+import { useContent } from "../data/content";
+import type { SiteContent } from "../data/mergeContent";
 import { useInView } from "../hooks/useInView";
-
-// Filtres déduits des projets réellement présents (ordre d'apparition) : une catégorie sans
-// projet ("Conception graphique" pour l'instant) n'affiche plus de grille vide — elle
-// réapparaîtra d'elle-même dès qu'un projet de cette catégorie sera ajouté dans projects.ts.
-const FILTERS: Array<ProjectCategory | "Tout"> = [
-  "Tout",
-  ...Array.from(new Set(PROJECTS.map((p) => p.category))),
-];
 
 /*
   Les projets ont maintenant de vrais visuels (voir src/data/projects.ts), mais pas encore de
@@ -33,7 +26,7 @@ function ProjectCard({
   ref,
   dataIndex,
 }: {
-  project: Project;
+  project: SiteContent["projects"][number];
   className?: string;
   ref?: Ref<HTMLDivElement>;
   dataIndex?: number;
@@ -126,10 +119,16 @@ function ProjectCard({
 
 export function Projects() {
   const { ref: titleRef, isVisible: titleVisible } = useInView<HTMLDivElement>({ threshold: 0.3 });
-  const [filter, setFilter] = useState<(typeof FILTERS)[number]>("Tout");
+  const { projects: allProjects } = useContent();
+  // Filtres déduits des projets présents : une catégorie sans projet n'affiche pas de grille vide.
+  const filters = useMemo(() => ["Tout", ...new Set(allProjects.map((p) => p.category))], [allProjects]);
+  const [filter, setFilter] = useState("Tout");
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const filterWrapperRef = useRef<HTMLDivElement>(null);
-  const projects = filter === "Tout" ? PROJECTS : PROJECTS.filter((p) => p.category === filter);
+  const projects = useMemo(
+    () => (filter === "Tout" ? allProjects : allProjects.filter((p) => p.category === filter)),
+    [allProjects, filter],
+  );
 
   const scrollRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -192,7 +191,7 @@ export function Projects() {
               passe à la ligne sur petit écran et prend trop de place ; un menu déroulant est
               plus compact et plus lisible sur téléphone. */}
           <div className="hidden flex-wrap justify-center gap-3 sm:flex">
-            {FILTERS.map((label) => (
+            {filters.map((label) => (
               <button
                 key={label}
                 type="button"
@@ -249,7 +248,7 @@ export function Projects() {
                   bg-primary-600 (existant, déjà utilisé pour les filtres desktop) le rend visible ;
                   l'item sélectionné passe donc à bg-primary-500 pour rester distinct du panneau.
                 */}
-                {FILTERS.map((label) => (
+                {filters.map((label) => (
                   <li key={label}>
                     <button
                       type="button"

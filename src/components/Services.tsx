@@ -1,10 +1,11 @@
-import { SERVICES } from "../data/services";
+import { useContent } from "../data/content";
+import type { SiteContent } from "../data/mergeContent";
 import { useInView } from "../hooks/useInView";
 import { ArrowCta } from "./ui/ArrowCta";
 import { GlowButton } from "./ui/GlowButton";
 
 /** Ligne de service : fondu+translateY à l'entrée dans le viewport, cascade légère par index. */
-function ServiceRow({ service, index }: { service: (typeof SERVICES)[number]; index: number }) {
+function ServiceRow({ service, index }: { service: SiteContent["services"][number]; index: number }) {
   const { ref, isVisible } = useInView<HTMLDivElement>({ threshold: 0.15 });
 
   return (
@@ -41,6 +42,7 @@ function ServiceRow({ service, index }: { service: (typeof SERVICES)[number]; in
 }
 
 export function Services() {
+  const { services } = useContent();
   const { ref: titleRef, isVisible: titleVisible } = useInView<HTMLHeadingElement>({ threshold: 0.3 });
 
   return (
@@ -54,7 +56,7 @@ export function Services() {
         </h2>
 
         <div className="flex flex-col gap-2 overflow-hidden rounded-xl">
-          {SERVICES.map((service, i) => (
+          {services.map((service, i) => (
             <ServiceRow key={service.number} service={service} index={i} />
           ))}
         </div>

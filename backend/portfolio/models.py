@@ -1,0 +1,153 @@
+import uuid
+
+from django.core.validators import RegexValidator
+from django.db import models
+
+
+class Media(models.Model):
+    """Fichier envoyé depuis l'admin, stocké en base : le disque de Vercel est éphémère."""
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    content = models.BinaryField()
+    content_type = models.CharField(max_length=60)
+    created = models.DateTimeField(auto_now_add=True)
+
+    @property
+    def url(self):
+        return f"/api/media/{self.pk}"
+
+
+def media_link(verbose_name):
+    return models.ForeignKey(
+        Media, verbose_name=verbose_name, null=True, blank=True, editable=False,
+        on_delete=models.SET_NULL, related_name="+",
+    )
+
+
+class Ordered(models.Model):
+    order = models.PositiveIntegerField("ordre", default=0, help_text="Les plus petits d'abord.")
+    published = models.BooleanField("visible sur le site", default=True)
+
+    class Meta:
+        abstract = True
+        ordering = ["order", "id"]
+
+
+class Project(Ordered):
+    CATEGORIES = [(c, c) for c in ("UI/UX", "Conception d'applications", "Conception graphique")]
+
+    title = models.CharField("titre", max_length=120)
+    subtitle = models.CharField("sous-titre", max_length=160, blank=True)
+    category = models.CharField("catégorie", max_length=40, choices=CATEGORIES, default="UI/UX")
+    prototype_url = models.URLField("lien du prototype", max_length=600, blank=True)
+    image = media_link("image")
+
+    class Meta(Ordered.Meta):
+        verbose_name = "projet"
+
+    def __str__(self):
+        return self.title
+
+
+class Experience(Ordered):
+    role = models.CharField("poste", max_length=120)
+    duration = models.CharField("durée", max_length=40, blank=True)
+    period = models.CharField("période", max_length=60, blank=True)
+    description = models.TextField(blank=True)
+    company = models.CharField("entreprise", max_length=80)
+    on_light_card = models.BooleanField("logo sur carte blanche", default=False)
+    large_logo = models.BooleanField("logo agrandi sur mobile", default=False)
+    image = media_link("logo")
+
+    class Meta(Ordered.Meta):
+        verbose_name = "expérience"
+
+    def __str__(self):
+        return f"{self.role} — {self.company}"
+
+
+class Service(Ordered):
+    title = models.CharField("titre", max_length=80)
+    tag = models.CharField("étiquette", max_length=40, blank=True)
+    description = models.TextField(blank=True)
+
+    def __str__(self):
+        return self.title
+
+
+class Testimonial(Ordered):
+    name = models.CharField("nom", max_length=80)
+    role = models.CharField("fonction", max_length=120, blank=True)
+    location = models.CharField("lieu", max_length=60, blank=True)
+    quote = models.TextField("témoignage")
+    image = media_link("photo")
+
+    class Meta(Ordered.Meta):
+        verbose_name = "témoignage"
+
+    def __str__(self):
+        return self.name
+
+
+class Strength(Ordered):
+    ICONS = [(i, i) for i in ("users", "pen-tool", "star", "layout", "layers", "brush", "image", "ai-layout", "sparkles")]
+
+    label = models.CharField("libellé", max_length=80)
+    icon = models.CharField("icône", max_length=20, choices=ICONS, default="star")
+
+    class Meta(Ordered.Meta):
+        verbose_name = "point fort"
+        verbose_name_plural = "points forts"
+
+    def __str__(self):
+        return self.label
+
+
+class Skill(Ordered):
+    label = models.CharField("libellé", max_length=40)
+
+    class Meta(Ordered.Meta):
+        verbose_name = "compétence (bandeau)"
+        verbose_name_plural = "compétences (bandeau)"
+
+    def __str__(self):
+        return self.label
+
+
+class Stat(Ordered):
+    value = models.CharField(
+        "nombre", max_length=6, help_text="Exemple : 02, 20, 95",
+        validators=[RegexValidator(r"^[0-9]+$", "Uniquement des chiffres.")])
+    suffix = models.CharField("suffixe", max_length=3, blank=True)
+    label = models.CharField("libellé", max_length=60)
+    label_mobile = models.CharField("libellé sur mobile", max_length=30, blank=True)
+
+    class Meta(Ordered.Meta):
+        verbose_name = "chiffre clé"
+        verbose_name_plural = "chiffres clés"
+
+    def __str__(self):
+        return f"{self.value}{self.suffix} {self.label}"
+
+
+class SiteSettings(models.Model):
+    hero_text = models.TextField("texte de présentation", blank=True)
+    typewriter_words = models.TextField("mots animés", blank=True, help_text="Un mot par ligne.")
+    whatsapp = models.CharField("WhatsApp", max_length=20, blank=True, help_text="Chiffres seuls, avec l'indicatif.")
+    email = models.EmailField(blank=True)
+    phone = models.CharField("téléphone affiché", max_length=30, blank=True)
+    address = models.CharField("adresse", max_length=80, blank=True)
+    linkedin = models.URLField("LinkedIn", max_length=300, blank=True)
+    instagram = models.URLField("Instagram", max_length=300, blank=True)
+    facebook = models.URLField("Facebook", max_length=300, blank=True)
+    cv = media_link("CV (PDF)")
+
+    class Meta:
+        verbose_name = verbose_name_plural = "informations générales"
+
+    def save(self, *args, **kwargs):
+        self.pk = 1  # une seule fiche
+        super().save(*args, **kwargs)
+
+    def __str__(self):
+        return "Informations générales"

@@ -1,0 +1,201 @@
+{
+  "projects": [
+    {
+      "id": "nonvi",
+      "title": "Projet Nonvi Voyage",
+      "subtitle": "Plateforme de réservation",
+      "category": "UI/UX",
+      "prototypeUrl": "https://www.figma.com/proto/OuzMbW9Sl9VGwQyGg5LfU4/Nonvi-voyage?node-id=5-112&starting-point-node-id=5%3A112&scaling=scale-down-width&content-scaling=fixed&t=UvcLFBtwJdsUq33i-1",
+      "image": "src/assets/projects/project-nonvi.webp"
+    },
+    {
+      "id": "afrika-talents",
+      "title": "Projet Afrika Talents",
+      "subtitle": "Plateforme de recrutement",
+      "category": "UI/UX",
+      "prototypeUrl": "https://www.figma.com/proto/Vpk1VLhTO4WD29u9vQ2nla/AFRICA_?page-id=554%3A2454&node-id=7401-45889&viewport=2916%2C5771%2C0.29&t=NmWpxRlRDpTRlEjx-1&scaling=scale-down-width&content-scaling=fixed&starting-point-node-id=7401%3A45889",
+      "image": "src/assets/projects/project-afrika-talents.webp"
+    },
+    {
+      "id": "agora",
+      "title": "Projet Agora",
+      "subtitle": "Réservation d'espaces & équipements",
+      "category": "UI/UX",
+      "prototypeUrl": "https://www.figma.com/proto/s4MxmUjsLX8YhtupkZWvzY/AGORA-Coworking-Space?node-id=1499-11017&viewport=-4076%2C-447%2C0.16&t=kCnRPabF1P5cSv4s-1&scaling=scale-down-width&content-scaling=fixed&starting-point-node-id=1499%3A11017&page-id=1%3A2",
+      "image": "src/assets/projects/project-agora.webp"
+    },
+    {
+      "id": "grand-public",
+      "title": "Projet Grand Public",
+      "subtitle": "Application mobile multimédia",
+      "category": "Conception d'applications",
+      "prototypeUrl": "https://www.figma.com/proto/b6i1nr3HAQsae1Amtd46KM/Grand-public-RFT?node-id=3-9&starting-point-node-id=3%3A4&t=msZXctNacrpKcogj-1",
+      "image": "src/assets/projects/project-grand-public.webp"
+    }
+  ],
+  "experiences": [
+    {
+      "duration": "04 Mois",
+      "role": "UI/UX Designer",
+      "period": "Oct 2024 – Jan 2025",
+      "description": "Conception de maquettes Hi-Fi d'application mobile.",
+      "logoAlt": "Maxmagic",
+      "image": "src/assets/figma/logo-maxmagic.png"
+    },
+    {
+      "duration": "02 Mois",
+      "role": "Graphiste & UI/UX Designer",
+      "period": "Juil 2025 – Août 2025",
+      "description": "Application de tâches sur des sites WordPress, conception Figma et création de quelques supports digitaux.",
+      "logoAlt": "Special Touch",
+      "image": "src/assets/figma/logo-specialtouch.webp",
+      "onLightCard": true
+    },
+    {
+      "duration": "En cours",
+      "role": "UX/UI Designer & Brand Designer",
+      "period": "Sep 2025 –",
+      "description": "Création et conception de maquettes Hi-Fi avec Figma, et intégration de maquettes avec l'IA.",
+      "logoAlt": "KPS Groupe",
+      "logoHeightClass": "h-16",
+      "image": "src/assets/figma/logo-kpsgroupe.png",
+      "largeLogo": true
+    }
+  ],
+  "services": [
+    {
+      "number": "01",
+      "title": "UX / UI",
+      "tag": "Design",
+      "description": "Conception d'interfaces intuitives centrées sur l'utilisateur, alliant ergonomie cognitive et esthétique minimaliste pour une expérience mémorable."
+    },
+    {
+      "number": "02",
+      "title": "Applications",
+      "tag": "Design",
+      "description": "Design de produits digitaux complexes. De la stratégie produit au prototypage haute fidélité pour iOS, Android et solutions SaaS."
+    },
+    {
+      "number": "03",
+      "title": "Sites Web",
+      "tag": "Design",
+      "description": "Création de vitrines digitales performantes et immersives. Design adaptatif et narratif pour sublimer l'identité de votre marque en ligne."
+    },
+    {
+      "number": "04",
+      "title": "Graphisme",
+      "tag": "Branding",
+      "description": "Identité visuelle, typographie sur-mesure et direction artistique. Construire un langage visuel fort et cohérent à travers tous vos supports."
+    },
+    {
+      "number": "05",
+      "title": "Intégration IA",
+      "tag": "Figma & IA",
+      "description": "Intégration de maquettes Figma via l'intelligence artificielle, pour accélérer le passage du design à l'interface fonctionnelle sans compromis sur la qualité."
+    }
+  ],
+  "testimonials": [
+    {
+      "name": "Wally Delia",
+      "role": "CM à Y.E.S Choir, Voix off",
+      "location": "Bénin",
+      "quote": "Hans, un professionnel remarquable 👌 Hans est une personne serviable, dynamique et extrêmement sérieuse dans son travail. Chaque projet qu'il entreprend est traité avec un soin et une attention remarquables, toujours avec un souci du détail. Sa capacité à allier efficacité et réactivité fait de lui un collaborateur de choix. Si vous recherchez quelqu'un de fiable et engagé, Hans saura répondre à vos attentes.",
+      "image": "src/assets/figma/testimonial-avatar.png"
+    },
+    {
+      "name": "Esther HOUNDONOUGBO",
+      "role": "Project Manager & Social Media Manager",
+      "location": "Bénin",
+      "quote": "Il y a des personnes qui font leur métier. Et il y a Hans. Il ne travaille pas pour toi, il travaille avec toi. Il écoute, il devine ce que tu n'oses pas demander, il vise toujours le juste. Derrière son professionnalisme, une bienveillance rare, presque désarmante. Le genre de personne qu'on a envie de garder dans sa vie, bien au-delà du projet. Merci Hans, pour ton talent et surtout pour ta belle âme.",
+      "image": "src/assets/figma/testimonial-avatar-esther.webp"
+    }
+  ],
+  "strengths": [
+    {
+      "icon": "users",
+      "label": "Expérience & Design d'interface (UX/UI)"
+    },
+    {
+      "icon": "pen-tool",
+      "label": "Création d'identité visuelle"
+    },
+    {
+      "icon": "star",
+      "label": "Branding & Image de marque"
+    },
+    {
+      "icon": "layout",
+      "label": "Design System"
+    },
+    {
+      "icon": "layers",
+      "label": "Maquettage & Prototypage"
+    },
+    {
+      "icon": "brush",
+      "label": "Direction artistique"
+    },
+    {
+      "icon": "image",
+      "label": "Graphisme & Illustration"
+    },
+    {
+      "icon": "ai-layout",
+      "label": "Intégration maquette avec IA"
+    },
+    {
+      "icon": "sparkles",
+      "label": "Prompting IA"
+    }
+  ],
+  "skills": [
+    "UX Research",
+    "UX Design",
+    "Figma",
+    "Design mobile",
+    "Claude AI",
+    "Photoshop",
+    "Illustrator",
+    "Design system",
+    "Prompt Engineering",
+    "Identité visuelle",
+    "Branding",
+    "UI Design"
+  ],
+  "stats": [
+    {
+      "value": "02",
+      "suffix": "+",
+      "label": "Années d'expérience",
+      "labelMobile": "Expérience"
+    },
+    {
+      "value": "20",
+      "suffix": "+",
+      "label": "Projets réussis terminés",
+      "labelMobile": "Projets réussis"
+    },
+    {
+      "value": "95",
+      "suffix": "%",
+      "label": "Taux de Satisfaction Client",
+      "labelMobile": "Satisfaction"
+    }
+  ],
+  "settings": {
+    "heroText": "Designer UI/UX passionné, j'accompagne entreprises et entrepreneurs dans la création d'expériences digitales à fort impact. De la conception à l'intégration front-end, appuyée par l'IA et un prompt engineering maîtrisé, je livre des interfaces intuitives et un branding cohérent, plus vite et sans compromis sur la qualité.",
+    "typewriterWords": [
+      "Créativité",
+      "Construire",
+      "Designer"
+    ],
+    "whatsapp": "2290166869870",
+    "email": "doshans.designer@yahoo.com",
+    "phone": "+229 0166869870",
+    "address": "Cotonou, Bénin",
+    "linkedin": "https://www.linkedin.com/in/hans-dossou-649687342/",
+    "instagram": "https://www.instagram.com/hans_keyz01?igsh=MW9rMWd6cWpidTF1aA%3D%3D&utm_source=qr",
+    "facebook": "https://www.facebook.com/hansdossou.silv/",
+    "cv": "public/cv-hans-dossou.pdf"
+  }
+}
