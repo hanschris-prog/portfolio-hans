@@ -143,7 +143,7 @@ export function Contact() {
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary-400">
                   <img src={item.icon} alt="" className="size-5" />
                 </span>
-                <span className="flex flex-col gap-1">
+                <span className="flex min-w-0 flex-col gap-1 break-all">
                   <span className="text-xs font-semibold text-[#1a2734] uppercase">{item.label}</span>
                   {item.href ? (
                     <a

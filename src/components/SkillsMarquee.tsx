@@ -35,10 +35,13 @@ function VelocityRow({ direction, speed, children }: { direction: 1 | -1; speed:
   const x = useTransform(base, (v) => `${wrap(-50, 0, v)}%`);
   const sense = useRef<number>(direction);
   const paused = useRef(false);
+  // Au doigt, les bandes gardent une vitesse et un sens constants : réagir au scroll donnait une
+  // impression de tangage sur téléphone.
+  const isTouch = useRef(window.matchMedia("(pointer: coarse)").matches);
 
   useAnimationFrame((_, delta) => {
     if (reduceMotion || paused.current) return;
-    const b = boost.get();
+    const b = isTouch.current ? 0 : boost.get();
     if (b !== 0) sense.current = direction * Math.sign(b);
     base.set(base.get() + sense.current * speed * (1 + Math.abs(b)) * (Math.min(delta, 50) / 1000));
   });
@@ -47,7 +50,7 @@ function VelocityRow({ direction, speed, children }: { direction: 1 | -1; speed:
     <motion.div
       className="flex w-max"
       style={{ x }}
-      onPointerEnter={() => (paused.current = true)}
+      onPointerEnter={(e) => (paused.current = e.pointerType === "mouse")}
       onPointerLeave={() => (paused.current = false)}
     >
       <div className="flex shrink-0 gap-4 pr-4">{children}</div>

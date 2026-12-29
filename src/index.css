@@ -54,6 +54,7 @@ html {
   scroll-behavior: smooth;
   overflow-x: hidden;
   max-width: 100%;
+  overscroll-behavior-x: none;
 }
 
 body {
@@ -63,6 +64,12 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
   max-width: 100%;
+  overscroll-behavior-x: none;
+}
+
+/* Rien ne doit pouvoir élargir la page : sur téléphone elle ne bouge que de haut en bas. */
+#root {
+  overflow-x: clip;
 }
 
 /* Services : cartes empilées au scroll, seulement si l'écran est assez haut (téléphone compris). */
