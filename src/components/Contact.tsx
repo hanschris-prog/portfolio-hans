@@ -11,6 +11,7 @@ import sendIcon from "../assets/figma/send-icon.svg";
 import { InputField, PhoneField, TextareaField } from "./ui/FormField";
 import { useContent, whatsappUrl } from "../data/content";
 import { GlowButton } from "./ui/GlowButton";
+import { FitWidth } from "./ui/FitWidth";
 
 // Clé d'accès web3forms (app.web3forms.com) liée à l'email doshans.designer@yahoo.com.
 // Elle est publique par conception : web3forms l'attend côté client, le hCaptcha ci-dessous
@@ -120,14 +121,14 @@ export function Contact() {
   return (
     <section
       id="contact"
-      className="bg-primary-900 px-6 py-16 md:px-10 md:py-16 lg:px-16 lg:py-20 xl:px-[170px] xl:py-24"
+      className="bg-primary-900 px-4 py-16 sm:px-6 md:px-10 md:py-16 lg:px-16 lg:py-20 xl:px-[170px] xl:py-24"
     >
       <motion.div
         initial={{ opacity: 0, y: 100, scale: 0.94 }}
         whileInView={{ opacity: 1, y: 0, scale: 1 }}
         viewport={{ once: true, amount: 0.1 }}
         transition={{ duration: 0.9, ease: EASE_OUT_EXPO }}
-        className="mx-auto flex max-w-[1580px] flex-col items-stretch gap-12 rounded-[24px] bg-primary-50 p-8 md:p-12 lg:flex-row lg:gap-12 lg:p-12 xl:p-20">
+        className="mx-auto flex max-w-[1580px] flex-col items-stretch gap-12 rounded-[24px] bg-primary-50 p-4 sm:p-8 md:p-12 lg:flex-row lg:gap-12 lg:p-12 xl:p-20">
         {/* colonne gauche — coordonnées */}
         <div className="flex flex-1 flex-col justify-between gap-12 lg:flex-[1.4]">
           <div className="flex flex-col gap-4 text-[#1a2734]">
@@ -167,7 +168,7 @@ export function Contact() {
         </div>
 
         {/* colonne droite — formulaire */}
-        <div className="w-full rounded-2xl bg-white p-6 shadow-[0px_12px_16px_rgba(27,77,77,0.03)] md:p-8 lg:max-w-[580px] lg:flex-1">
+        <div className="w-full rounded-2xl bg-white p-4 sm:p-6 shadow-[0px_12px_16px_rgba(27,77,77,0.03)] md:p-8 lg:max-w-[580px] lg:flex-1">
           <form onSubmit={handleSubmit} className="flex flex-col gap-5">
             <input type="hidden" name="subject" value="Nouveau message depuis le portfolio" />
 
@@ -177,16 +178,18 @@ export function Contact() {
             <InputField id="objet" name="objet" label="Objet du message" placeholder="Ex : Collaboration, Devis, Préoccupation..." />
             <TextareaField id="message" name="message" label="Message" placeholder="Entrer votre message ici..." required />
 
-            <HCaptcha
-              ref={captchaRef}
-              sitekey={HCAPTCHA_SITE_KEY}
-              reCaptchaCompat={false}
-              onVerify={(token) => {
-                setCaptchaToken(token);
-                if (status === "captcha-required") setStatus("idle");
-              }}
-              onExpire={() => setCaptchaToken(null)}
-            />
+            <FitWidth width={303} height={78}>
+              <HCaptcha
+                ref={captchaRef}
+                sitekey={HCAPTCHA_SITE_KEY}
+                reCaptchaCompat={false}
+                onVerify={(token) => {
+                  setCaptchaToken(token);
+                  if (status === "captcha-required") setStatus("idle");
+                }}
+                onExpire={() => setCaptchaToken(null)}
+              />
+            </FitWidth>
 
             {/* Zone live toujours présente dans le DOM : les lecteurs d'écran annoncent le
                 message (succès, captcha manquant, erreur) dès qu'il y apparaît. */}
