@@ -1,7 +1,7 @@
 {
   "services": {
     "site": { "root": "." },
-    "admin": { "root": "backend" }
+    "admin": { "root": "backend", "entrypoint": "config.wsgi:application" }
   },
   "rewrites": [
     { "source": "/", "destination": { "service": "site" } },
