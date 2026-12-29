@@ -22,7 +22,7 @@ function ProjectCard({
   ref?: Ref<HTMLDivElement>;
   dataIndex?: number;
 }) {
-  // Entrée : la carte se dévoile de bas en haut pendant que l'image dézoome. Au survol, elle
+  // Entrée : la carte s'ouvre en cercle depuis son centre pendant que l'image dézoome. Au survol, elle
   // s'incline en 3D vers le curseur. L'observation reste sur le wrapper, jamais masqué.
   const reduceMotion = useReducedMotion();
   const delay = ((dataIndex ?? 0) % 3) * 0.12;
@@ -48,9 +48,9 @@ function ProjectCard({
     >
       <motion.div
         variants={{
-          hidden: { clipPath: "inset(100% 0% 0% 0%)", y: 60 },
+          hidden: { clipPath: "circle(0% at 50% 50%)", y: 0 },
           visible: {
-            clipPath: "inset(0% 0% 0% 0%)",
+            clipPath: "circle(75% at 50% 50%)",
             y: 0,
             transition: { duration: 1, delay, ease: EASE_OUT_EXPO },
             transitionEnd: { clipPath: "none" },

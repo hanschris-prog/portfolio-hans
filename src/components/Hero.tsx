@@ -105,17 +105,17 @@ function HeroTitle() {
 
 const LETTERS: Variants = { hidden: {}, visible: { transition: { staggerChildren: 0.045 } } };
 
-/** Lettres qui montent une à une depuis un masque. */
+/** Lettres qui passent du flou au net, comme une mise au point. */
 function Letters({ text, className }: { text: string; className: string }) {
   return (
-    <span className={`-my-[0.08em] inline-block overflow-hidden py-[0.08em] align-bottom ${className}`}>
+    <span className={`inline-block align-bottom ${className}`}>
       {[...text].map((letter, i) => (
         <motion.span
           key={i}
-          className="inline-block origin-bottom-left"
+          className="inline-block"
           variants={{
-            hidden: { y: "120%", rotate: 12 },
-            visible: { y: "0%", rotate: 0, transition: { duration: 0.9, ease: EASE_OUT_EXPO } },
+            hidden: { opacity: 0, filter: "blur(18px)", scale: 1.6 },
+            visible: { opacity: 1, filter: "blur(0px)", scale: 1, transition: { duration: 0.9, ease: EASE_OUT_EXPO } },
           }}
         >
           {letter}

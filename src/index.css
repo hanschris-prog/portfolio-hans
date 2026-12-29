@@ -65,10 +65,16 @@ body {
   max-width: 100%;
 }
 
-/* Services : cartes empilées au scroll, seulement si l'écran est assez grand. */
-@media (min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+/* Services : cartes empilées au scroll, seulement si l'écran est assez haut (téléphone compris). */
+@media (min-height: 640px) and (prefers-reduced-motion: no-preference) {
   .stack-card {
     position: sticky;
+    top: calc(84px + var(--stack-index) * 14px);
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  .stack-card {
     top: calc(88px + var(--stack-index) * 28px);
   }
 }

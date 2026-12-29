@@ -1,11 +1,13 @@
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
+import { hasBlackKey } from "./motion/KeyColumns";
 
 const NAME = "HANS DOSSOU";
 const TYPING_SPEED = 60; // ms par caractère, façon machine à écrire (même principe que Typewriter.tsx)
 const COUNT_DURATION = 1500; // ms, durée du compteur 0→100%
 const EXIT_DELAY = 250; // ms, pause après les 100% avant de lancer la sortie
-const EXIT_DURATION = 1000; // ms, sortie en rideau de l'overlay
+const EXIT_DURATION = 1150; // ms, chute des touches
+const KEYS = 14;
 
 /** Révèle `text` caractère par caractère à intervalle fixe, façon machine à écrire — one-shot,
  * pas de cycle ni de suppression (contrairement à `Typewriter.tsx`, utilisé pour "PARLONS DE"). */
@@ -78,7 +80,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
     return () => clearTimeout(timeout);
   }, [reduceMotion, count]);
 
-  // Prévient le parent une fois le rideau de sortie terminé.
+  // Prévient le parent une fois la chute de sortie terminé.
   useEffect(() => {
     if (!isExiting) return;
     const timeout = setTimeout(onDone, EXIT_DURATION);
@@ -88,18 +90,32 @@ export function Preloader({ onDone }: { onDone: () => void }) {
   if (reduceMotion) return null;
 
   return (
-    <div className="fixed inset-0 z-[200]">
-      {/* Rideau doré qui suit le rideau sombre avec un léger retard. */}
+    <div className="fixed inset-0 z-[200] flex">
+      {/* Clavier plein écran : 7 touches sur téléphone, 14 au-delà. Chaque touche s'allume à son
+          tour, puis les touches tombent en cascade et découvrent le site. */}
+      {Array.from({ length: KEYS }, (_, i) => (
+        <motion.div
+          key={i}
+          aria-hidden
+          className={`relative h-full flex-1 border-r border-primary-600 bg-primary-900 ${i >= 7 ? "hidden md:block" : ""}`}
+          animate={{ y: isExiting ? "102%" : "0%" }}
+          transition={{ duration: 0.6, ease: [0.7, 0, 0.84, 0], delay: i * 0.04 }}
+        >
+          <motion.span
+            className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-secondary-500/80 to-transparent"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: [0, 1, 0.08] }}
+            transition={{ duration: 0.55, delay: i * 0.1 }}
+          />
+          {hasBlackKey(i) && (
+            <span className="absolute top-0 -right-[28%] z-10 h-[28%] w-[56%] rounded-b-md bg-black" />
+          )}
+        </motion.div>
+      ))}
       <motion.div
-        aria-hidden
-        className="absolute inset-0 bg-secondary-500"
-        animate={{ y: isExiting ? "-100%" : "0%" }}
-        transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1], delay: 0.2 }}
-      />
-      <motion.div
-        className="absolute inset-0 flex flex-col items-center justify-center gap-6 bg-primary-900"
-        animate={{ y: isExiting ? "-100%" : "0%" }}
-        transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}
+        className="pointer-events-none absolute inset-0 z-20 flex flex-col items-center justify-center gap-6"
+        animate={{ opacity: isExiting ? 0 : 1, y: isExiting ? -40 : 0 }}
+        transition={{ duration: 0.3 }}
       >
       <p className="flex items-baseline font-display text-4xl font-semibold tracking-[0.05em] text-secondary-50 uppercase md:text-6xl">
         <span aria-hidden>{typed}</span>

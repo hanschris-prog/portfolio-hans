@@ -8,12 +8,12 @@ const LABELS: Record<string, string> = {
   "#services": "Services",
   "#contact": "Contact",
 };
-const COVER = 0.55; // secondes avant le saut vers la section
+const COVER = 0.42; // secondes avant le saut vers la section
 const EASE = [0.76, 0, 0.24, 1] as const;
 
 /**
- * Transition de section : au clic sur un lien d'ancre, deux rideaux recouvrent l'écran, la page
- * saute à la section pendant qu'elle est masquée, puis les rideaux se retirent vers le haut.
+ * Transition de section : au clic sur un lien d'ancre, sept touches recouvrent l'écran, la page
+ * saute à la section pendant qu'elle est masquée, puis les touches se retirent.
  */
 export function SectionWipe() {
   const reduceMotion = useReducedMotion();
@@ -46,7 +46,7 @@ export function SectionWipe() {
         }
         setHash(null);
         busy.current = false;
-      }, COVER * 1000 + 150);
+      }, COVER * 1000 + 60);
     }
 
     document.addEventListener("click", onClick);
@@ -60,33 +60,36 @@ export function SectionWipe() {
   return (
     <AnimatePresence>
       {hash && (
-        <div key="wipe" aria-hidden className="fixed inset-0 z-[150]">
-          <motion.div
-            className="absolute inset-0 bg-secondary-500"
-            initial={{ y: "100%" }}
-            animate={{ y: "0%" }}
-            exit={{ y: "-100%", transition: { duration: COVER, ease: EASE, delay: 0.12 } }}
-            transition={{ duration: COVER, ease: EASE }}
-          />
-          <motion.div
-            className="absolute inset-0 flex items-center justify-center bg-primary-900"
-            initial={{ y: "100%" }}
-            animate={{ y: "0%" }}
-            exit={{ y: "-100%", transition: { duration: COVER, ease: EASE } }}
-            transition={{ duration: COVER, ease: EASE, delay: 0.1 }}
+        <motion.div
+          key="wipe"
+          aria-hidden
+          className="fixed inset-0 z-[150] flex"
+          initial="hidden"
+          animate="cover"
+          exit="leave"
+        >
+          {Array.from({ length: 7 }, (_, i) => (
+            <motion.div
+              key={i}
+              className="h-full flex-1 border-r border-secondary-500/40 bg-primary-900"
+              variants={{
+                hidden: { scaleY: 0, originY: 1 },
+                cover: { scaleY: 1, originY: 1, transition: { duration: 0.26, ease: EASE, delay: i * 0.025 } },
+                leave: { scaleY: 0, originY: 0, transition: { duration: 0.3, ease: EASE, delay: i * 0.025 } },
+              }}
+            />
+          ))}
+          <motion.span
+            className="absolute inset-0 flex items-center justify-center font-display text-4xl font-semibold text-secondary-400 uppercase md:text-7xl"
+            variants={{
+              hidden: { opacity: 0, letterSpacing: "0.4em" },
+              cover: { opacity: 1, letterSpacing: "0.05em", transition: { duration: 0.3, delay: 0.15 } },
+              leave: { opacity: 0, transition: { duration: 0.15 } },
+            }}
           >
-            <span className="overflow-hidden py-2">
-              <motion.span
-                className="block font-display text-4xl font-semibold text-secondary-50 uppercase md:text-7xl"
-                initial={{ y: "110%" }}
-                animate={{ y: "0%" }}
-                transition={{ duration: 0.45, ease: EASE, delay: 0.3 }}
-              >
-                {LABELS[hash]}
-              </motion.span>
-            </span>
-          </motion.div>
-        </div>
+            {LABELS[hash]}
+          </motion.span>
+        </motion.div>
       )}
     </AnimatePresence>
   );
