@@ -1,3 +1,5 @@
+import { motion } from "motion/react";
+import { EASE_OUT_EXPO } from "./motion/SplitReveal";
 import { type FormEvent, useRef, useState } from "react";
 import HCaptcha from "@hcaptcha/react-hcaptcha";
 import iconMail from "../assets/figma/icon-mail.svg";
@@ -120,7 +122,12 @@ export function Contact() {
       id="contact"
       className="bg-primary-900 px-6 py-16 md:px-10 md:py-16 lg:px-16 lg:py-20 xl:px-[170px] xl:py-24"
     >
-      <div className="mx-auto flex max-w-[1580px] flex-col items-stretch gap-12 rounded-[24px] bg-primary-50 p-8 md:p-12 lg:flex-row lg:gap-12 lg:p-12 xl:p-20">
+      <motion.div
+        initial={{ opacity: 0, y: 100, scale: 0.94 }}
+        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+        viewport={{ once: true, amount: 0.1 }}
+        transition={{ duration: 0.9, ease: EASE_OUT_EXPO }}
+        className="mx-auto flex max-w-[1580px] flex-col items-stretch gap-12 rounded-[24px] bg-primary-50 p-8 md:p-12 lg:flex-row lg:gap-12 lg:p-12 xl:p-20">
         {/* colonne gauche — coordonnées */}
         <div className="flex flex-1 flex-col justify-between gap-12 lg:flex-[1.4]">
           <div className="flex flex-col gap-4 text-[#1a2734]">
@@ -227,7 +234,7 @@ export function Contact() {
             </a>
           </p>
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }

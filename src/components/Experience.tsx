@@ -1,7 +1,9 @@
+import { motion, useScroll, useSpring, useTransform } from "motion/react";
+import { useRef } from "react";
 import profilePhoto from "../assets/figma/profile-photo.webp";
 import iconDownload from "../assets/figma/icon-download.svg";
 import { useContent } from "../data/content";
-import { useInView } from "../hooks/useInView";
+import { EASE_OUT_EXPO, SplitReveal } from "./motion/SplitReveal";
 import { GlowButton } from "./ui/GlowButton";
 
 /**
@@ -11,38 +13,51 @@ import { GlowButton } from "./ui/GlowButton";
  */
 export function Experience() {
   const { experiences, settings } = useContent();
-  // La ligne de progression se remplit de 0% à 77% quand la section entre dans le viewport,
-  // plutôt que d'être figée à 77% dès le chargement — donne l'impression que le parcours "se
-  // construit".
-  const { ref, isVisible } = useInView<HTMLElement>({ threshold: 0.3 });
+  // La ligne de progression suit le scroll : le parcours "se construit" au rythme de la lecture.
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "end 75%"] });
+  const lineScale = useSpring(useTransform(scrollYProgress, [0, 1], [0, 0.77]), { stiffness: 90, damping: 24 });
 
   return (
-    <section ref={ref} id="a-propos" className="bg-primary-900 px-6 py-16 md:px-[167px] lg:py-24">
+    <section id="a-propos" className="bg-primary-900 px-6 py-16 md:px-[167px] lg:py-24">
       <div className="mx-auto flex max-w-[1586px] flex-col gap-14">
         <div>
           <p className="font-mono text-sm font-semibold tracking-[0.2em] text-secondary-500 uppercase">Parcours</p>
-          <h2 className="mt-4 font-display text-3xl font-bold text-secondary-50 md:text-5xl">
-            Expériences Professionnelles
-          </h2>
+          <SplitReveal
+            text="Expériences Professionnelles"
+            className="mt-4 font-display text-3xl font-bold text-secondary-50 md:text-5xl"
+          />
         </div>
 
-        <div className="flex flex-col gap-8">
+        <div ref={ref} className="flex flex-col gap-8">
           {/* points + ligne de progression — décoratifs, desktop uniquement */}
           <div className="hidden sm:grid sm:grid-cols-3 sm:gap-10">
             {experiences.slice(0, 3).map((item) => (
-              <span key={`${item.role}-${item.period}`} aria-hidden className="size-2.5 rounded-full bg-secondary-500" />
+              <motion.span
+                key={`${item.role}-${item.period}`}
+                aria-hidden
+                className="size-2.5 rounded-full bg-secondary-500"
+                initial={{ scale: 0 }}
+                whileInView={{ scale: [0, 2.2, 1] }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6, delay: 0.3 * experiences.indexOf(item) }}
+              />
             ))}
           </div>
           <div className="relative hidden h-px bg-primary-600 sm:block" aria-hidden>
-            <div
-              className="absolute inset-y-0 left-0 h-px bg-secondary-500 transition-[width] duration-1000 ease-out"
-              style={{ width: isVisible ? "77%" : "0%" }}
-            />
+            <motion.div className="absolute inset-0 h-px origin-left bg-secondary-500" style={{ scaleX: lineScale }} />
           </div>
 
           <ol className="grid grid-cols-1 gap-10 sm:grid-cols-3">
             {experiences.map((item) => (
-              <li key={`${item.role}-${item.period}`} className="flex flex-col gap-4">
+              <motion.li
+                key={`${item.role}-${item.period}`}
+                className="flex flex-col gap-4"
+                initial={{ opacity: 0, y: 50 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.3 }}
+                transition={{ duration: 0.8, delay: 0.15 * experiences.indexOf(item), ease: EASE_OUT_EXPO }}
+              >
                 <span className="h-1.5 w-10 rounded-full bg-secondary-500 sm:hidden" aria-hidden />
                 {/*
                   Mobile (< sm) uniquement : logo affiché sur la ligne du badge de durée, pour
@@ -83,7 +98,7 @@ export function Experience() {
                   <p className="text-sm text-primary-100/60">{item.period}</p>
                   <p className="text-sm text-primary-100/70">{item.description}</p>
                 </div>
-              </li>
+              </motion.li>
             ))}
           </ol>
 

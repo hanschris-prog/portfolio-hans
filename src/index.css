@@ -23,17 +23,6 @@
 
   --color-text-500: #232b30;
   --color-misc-white: #ffffff;
-
-  --animate-marquee: marquee 30s linear infinite;
-}
-
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
 }
 
 /*
@@ -72,8 +61,16 @@ body {
   color: var(--color-primary-100);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
   max-width: 100%;
+}
+
+/* Services : cartes empilées au scroll, seulement si l'écran est assez grand. */
+@media (min-width: 1024px) and (min-height: 700px) and (prefers-reduced-motion: no-preference) {
+  .stack-card {
+    position: sticky;
+    top: calc(88px + var(--stack-index) * 28px);
+  }
 }
 
 /* Curseur natif masqué uniquement une fois le curseur personnalisé confirmé actif (desktop,
@@ -88,12 +85,7 @@ body.custom-cursor-active * {
  * Utilisateurs ayant activé "Réduire les animations" au niveau système : toutes les durées
  * d'animation/transition CSS s'écrasent à quasi-zéro, donc le contenu apparaît directement au
  * lieu d'être animé (règle globale, s'applique à `.reveal` et à la barre de progression
- * d'Experience). Le marquee de compétences (`.animate-marquee`) n'est volontairement PAS
- * exclu : un défilement horizontal continu et infini est exactement le type de mouvement que
- * `prefers-reduced-motion` est censé supprimer — il devient donc statique (figé sur sa frame de
- * départ) plutôt qu'animé, ce qui reste cohérent. Le hover-pause (`animation-play-state`) sur
- * le marquee continue de fonctionner normalement : cette règle ne touche qu'aux durées, pas à
- * `animation-play-state`.
+ * d'Experience). Les animations Motion sont coupées à part (MotionConfig et useReducedMotion).
  */
 @media (prefers-reduced-motion: reduce) {
   *,

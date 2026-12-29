@@ -5,7 +5,7 @@ const NAME = "HANS DOSSOU";
 const TYPING_SPEED = 60; // ms par caractère, façon machine à écrire (même principe que Typewriter.tsx)
 const COUNT_DURATION = 1500; // ms, durée du compteur 0→100%
 const EXIT_DELAY = 250; // ms, pause après les 100% avant de lancer la sortie
-const EXIT_DURATION = 500; // ms, fondu de sortie de l'overlay
+const EXIT_DURATION = 1000; // ms, sortie en rideau de l'overlay
 
 /** Révèle `text` caractère par caractère à intervalle fixe, façon machine à écrire — one-shot,
  * pas de cycle ni de suppression (contrairement à `Typewriter.tsx`, utilisé pour "PARLONS DE"). */
@@ -78,7 +78,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
     return () => clearTimeout(timeout);
   }, [reduceMotion, count]);
 
-  // Prévient le parent une fois le fondu de sortie terminé.
+  // Prévient le parent une fois le rideau de sortie terminé.
   useEffect(() => {
     if (!isExiting) return;
     const timeout = setTimeout(onDone, EXIT_DURATION);
@@ -88,12 +88,19 @@ export function Preloader({ onDone }: { onDone: () => void }) {
   if (reduceMotion) return null;
 
   return (
-    <motion.div
-      className="fixed inset-0 z-[200] flex flex-col items-center justify-center gap-6 bg-primary-900"
-      initial={{ opacity: 1, scale: 1 }}
-      animate={{ opacity: isExiting ? 0 : 1, scale: isExiting ? 1.05 : 1 }}
-      transition={{ duration: EXIT_DURATION / 1000, ease: "easeInOut" }}
-    >
+    <div className="fixed inset-0 z-[200]">
+      {/* Rideau doré qui suit le rideau sombre avec un léger retard. */}
+      <motion.div
+        aria-hidden
+        className="absolute inset-0 bg-secondary-500"
+        animate={{ y: isExiting ? "-100%" : "0%" }}
+        transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1], delay: 0.2 }}
+      />
+      <motion.div
+        className="absolute inset-0 flex flex-col items-center justify-center gap-6 bg-primary-900"
+        animate={{ y: isExiting ? "-100%" : "0%" }}
+        transition={{ duration: 0.75, ease: [0.76, 0, 0.24, 1] }}
+      >
       <p className="flex items-baseline font-display text-4xl font-semibold tracking-[0.05em] text-secondary-50 uppercase md:text-6xl">
         <span aria-hidden>{typed}</span>
         {/* Curseur clignotant tant que la frappe n'est pas terminée — même traitement visuel
@@ -104,6 +111,7 @@ export function Preloader({ onDone }: { onDone: () => void }) {
         <span className="sr-only">Hans Dossou</span>
       </p>
       <p className="font-mono text-sm tracking-[0.3em] text-secondary-500">{String(count).padStart(3, "0")}%</p>
-    </motion.div>
+      </motion.div>
+    </div>
   );
 }

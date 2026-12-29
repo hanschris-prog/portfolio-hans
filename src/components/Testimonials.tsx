@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { motion } from "motion/react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { SplitReveal } from "./motion/SplitReveal";
 import { useContent } from "../data/content";
 import type { SiteContent } from "../data/mergeContent";
-import { useInView } from "../hooks/useInView";
 
 function StarRating({ count = 5 }: { count?: number }) {
   return (
@@ -51,25 +52,33 @@ function PlaceholderCard() {
  * horizontal à scroll-snap (une carte à la fois, cf. plus bas), la pile pivotée n'y ayant pas
  * sa place.
  */
-function getStackStyle(index: number, total: number): CSSProperties {
-  const mid = (total - 1) / 2;
-  const offset = index - mid; // négatif à gauche du centre, positif à droite, 0 au centre
-  const rotate = offset * 6; // degrés — cartes latérales pivotées vers l'extérieur
-  const translateY = Math.abs(offset) * 22; // px — cartes latérales plus basses, en retrait
-  return {
-    "--card-rotate": `${rotate}deg`,
-    "--card-translate-y": `${translateY}px`,
-    zIndex: Math.round(10 + total - Math.abs(offset)), // carte centrale au-dessus
-  } as CSSProperties;
+function StackCard({ index, total, children }: { index: number; total: number; children: ReactNode }) {
+  const offset = index - (total - 1) / 2; // négatif à gauche du centre, 0 au centre
+  const zIndex = Math.round(10 + total - Math.abs(offset));
+
+  return (
+    <motion.div
+      className="min-w-0"
+      style={{ zIndex }}
+      variants={{
+        hidden: { x: `${-offset * 100}%`, y: 120, rotate: 0, scale: 0.85 },
+        visible: {
+          x: "0%",
+          y: Math.abs(offset) * 22,
+          rotate: offset * 6,
+          scale: 1,
+          transition: { type: "spring", stiffness: 70, damping: 14, delay: 0.15 },
+        },
+      }}
+      whileHover={{ rotate: 0, y: -12, scale: 1.04, zIndex: 40 }}
+    >
+      {children}
+    </motion.div>
+  );
 }
 
 export function Testimonials() {
   const { testimonials } = useContent();
-  // Reveal appliqué au conteneur de section entier, pas carte par carte : les cartes de la pile
-  // desktop ont déjà leur propre `transform` inline (rotate + translateY, effet éventail) —
-  // ajouter un second transform de reveal par carte l'écraserait.
-  const { ref: revealRef, isVisible } = useInView<HTMLDivElement>({ threshold: 0.1 });
-
   // Emplacement "carte à venir" désactivé pour l'instant : on masque la 3e place tant qu'il
   // n'y a que 2 témoignages réels. Dès qu'un 3e sera ajouté, il prendra sa place
   // naturellement (repasser à `Math.max(0, 3 - testimonials.length)` pour réafficher un espace réservé).
@@ -116,34 +125,28 @@ export function Testimonials() {
 
   return (
     <section className="bg-primary-900 px-6 py-16 md:px-[170px] lg:py-24">
-      <div
-        ref={revealRef}
-        className={`reveal mx-auto flex w-full max-w-[1600px] flex-col items-center gap-14 ${isVisible ? "is-visible" : ""}`}
-      >
-        <h2 className="w-full font-display text-3xl font-semibold text-secondary-50 md:text-5xl">Témoignages</h2>
+      <div className="mx-auto flex w-full max-w-[1600px] flex-col items-center gap-14">
+        <SplitReveal text="Témoignages" className="w-full font-display text-3xl font-semibold text-secondary-50 md:text-5xl" />
 
         {/* Desktop / tablette : pile éventail statique */}
         <div className="hidden w-full flex-col items-center gap-6 sm:flex">
-          <div className="flex w-full flex-nowrap items-center justify-center gap-8 py-6">
+          <motion.div
+            className="flex w-full flex-nowrap items-center justify-center gap-8 py-6"
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true, amount: 0.4 }}
+          >
             {testimonials.map((t, i) => (
-              <div
-                key={t.name}
-                className="min-w-0 [transform:rotate(var(--card-rotate))_translateY(var(--card-translate-y))]"
-                style={getStackStyle(i, totalCards)}
-              >
+              <StackCard key={t.name} index={i} total={totalCards}>
                 <TestimonialCard {...t} />
-              </div>
+              </StackCard>
             ))}
             {Array.from({ length: missingSlots }).map((_, i) => (
-              <div
-                key={i}
-                className="min-w-0 [transform:rotate(var(--card-rotate))_translateY(var(--card-translate-y))]"
-                style={getStackStyle(testimonials.length + i, totalCards)}
-              >
+              <StackCard key={i} index={testimonials.length + i} total={totalCards}>
                 <PlaceholderCard />
-              </div>
+              </StackCard>
             ))}
-          </div>
+          </motion.div>
 
           <div className="flex items-center gap-2" aria-hidden>
             {Array.from({ length: totalCards }).map((_, i) => (

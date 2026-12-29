@@ -1,4 +1,7 @@
+import { MotionConfig } from "motion/react";
 import { useState } from "react";
+import { ScrollProgress } from "./components/motion/ScrollProgress";
+import { SectionWipe } from "./components/motion/SectionWipe";
 import { CustomCursor } from "./components/CustomCursor";
 import { Navbar } from "./components/Navbar";
 import { Hero } from "./components/Hero";
@@ -41,7 +44,10 @@ function App() {
   const [isLoaded, setIsLoaded] = useState(hasSeenPreloader);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="min-h-screen bg-primary-900">
+      <ScrollProgress />
+      <SectionWipe />
       {!isLoaded && (
         <Preloader
           onDone={() => {
@@ -65,6 +71,7 @@ function App() {
       </main>
       <Footer />
     </div>
+    </MotionConfig>
   );
 }
 

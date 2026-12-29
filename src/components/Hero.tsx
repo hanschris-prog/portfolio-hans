@@ -1,5 +1,6 @@
 import { motion, useReducedMotion, useScroll, useTransform, type Variants } from "motion/react";
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
+import { EASE_OUT_EXPO } from "./motion/SplitReveal";
 import heroPortrait from "../assets/figma/hero-portrait.webp";
 import iconDownload from "../assets/figma/icon-download.svg";
 import iconFacebook from "../assets/figma/icon-facebook.svg";
@@ -92,14 +93,64 @@ function HeroText() {
  */
 function HeroTitle() {
   return (
-    <p
+    <motion.p
       aria-hidden
+      variants={LETTERS}
       className="text-center font-display text-[13vw] leading-[0.939] font-semibold whitespace-nowrap uppercase md:text-[min(10.9375vw,13.125rem)]"
     >
-      <span className="text-primary-500">UI/UX</span>{" "}
-      <span className="text-secondary-100">DESIGNER</span>
-    </p>
+      <Letters text="UI/UX" className="text-primary-500" /> <Letters text="DESIGNER" className="text-secondary-100" />
+    </motion.p>
   );
+}
+
+const LETTERS: Variants = { hidden: {}, visible: { transition: { staggerChildren: 0.045 } } };
+
+/** Lettres qui montent une à une depuis un masque. */
+function Letters({ text, className }: { text: string; className: string }) {
+  return (
+    <span className={`-my-[0.08em] inline-block overflow-hidden py-[0.08em] align-bottom ${className}`}>
+      {[...text].map((letter, i) => (
+        <motion.span
+          key={i}
+          className="inline-block origin-bottom-left"
+          variants={{
+            hidden: { y: "120%", rotate: 12 },
+            visible: { y: "0%", rotate: 0, transition: { duration: 0.9, ease: EASE_OUT_EXPO } },
+          }}
+        >
+          {letter}
+        </motion.span>
+      ))}
+    </span>
+  );
+}
+
+/** Le portrait se dévoile de bas en haut pendant que l'image dézoome. */
+function PortraitReveal({ children, className = "size-full" }: { children: ReactNode; className?: string }) {
+  return (
+    <motion.div
+      className={`overflow-hidden ${className}`}
+      variants={{
+        hidden: { clipPath: "inset(100% 0% 0% 0%)" },
+        visible: { clipPath: "inset(0% 0% 0% 0%)", transition: { duration: 1.2, ease: EASE_OUT_EXPO } },
+      }}
+    >
+      <motion.div
+        className="size-full"
+        variants={{
+          hidden: { scale: 1.35 },
+          visible: { scale: 1, transition: { duration: 1.6, ease: EASE_OUT_EXPO } },
+        }}
+      >
+        {children}
+      </motion.div>
+    </motion.div>
+  );
+}
+
+/** Moitié du filigrane : entre par son côté. */
+function wordmarkSlide(from: number): Variants {
+  return { hidden: { x: from }, visible: { x: 0, transition: { duration: 1.4, ease: EASE_OUT_EXPO } } };
 }
 
 function HeroPortrait({ className = "rounded-t-full" }: { className?: string }) {
@@ -137,7 +188,11 @@ export function Hero({ isLoaded }: { isLoaded: boolean }) {
   const sectionRef = useRef<HTMLElement>(null);
   const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start start", "end start"] });
-  const portraitParallaxY = useTransform(scrollYProgress, [0, 1], [0, 40]);
+  const portraitParallaxY = useTransform(scrollYProgress, [0, 1], [0, 90]);
+  const titleY = useTransform(scrollYProgress, [0, 1], [0, 180]);
+  const textY = useTransform(scrollYProgress, [0, 1], [0, -90]);
+  const leftX = useTransform(scrollYProgress, [0, 1], [0, -260]);
+  const rightX = useTransform(scrollYProgress, [0, 1], [0, 260]);
 
   return (
     <section ref={sectionRef} className="hero-section relative overflow-hidden pb-16 pt-24 md:pt-40 lg:pt-16 lg:pb-4">
@@ -177,19 +232,25 @@ export function Hero({ isLoaded }: { isLoaded: boolean }) {
           les distingue, comme sur le titre desktop), fluide en vw et plafonnée à 64px.
         */}
         <motion.p
-          variants={item}
+          variants={LETTERS}
           aria-hidden
           className="text-center font-display leading-[1.0156] font-semibold tracking-[0px] uppercase"
         >
-          <span className="block text-[min(18.2857vw,64px)] text-primary-500">UI/UX</span>
-          <span className="block text-[min(18.2857vw,64px)] text-secondary-100">DESIGNER</span>
+          <span className="block text-[min(18.2857vw,64px)]">
+            <Letters text="UI/UX" className="text-primary-500" />
+          </span>
+          <span className="block text-[min(18.2857vw,64px)]">
+            <Letters text="DESIGNER" className="text-secondary-100" />
+          </span>
         </motion.p>
 
         <motion.div
           variants={item}
           className="relative -mt-[4.7vw] aspect-[350/497] w-full overflow-hidden rounded-[20px]"
         >
-          <HeroPortrait className="" />
+          <PortraitReveal>
+            <HeroPortrait className="" />
+          </PortraitReveal>
         </motion.div>
 
         <motion.p
@@ -245,9 +306,13 @@ export function Hero({ isLoaded }: { isLoaded: boolean }) {
             PAR-DESSUS le bas du titre — le titre est donc rendu avant le portrait dans le DOM,
             comme le wordmark, pour se retrouver derrière lui.
           */}
-          <div className="lg:absolute lg:top-[-5px] lg:left-[4.6875%] lg:w-[90.625%]">
+          <motion.div
+            variants={LETTERS}
+            style={reduceMotion ? undefined : { y: titleY }}
+            className="lg:absolute lg:top-[-5px] lg:left-[4.6875%] lg:w-[90.625%]"
+          >
             <HeroTitle />
-          </div>
+          </motion.div>
 
           {/*
             Wordmark géant repositionné dans la moitié basse du portrait (y local ≈ 568-819 sur
@@ -259,8 +324,16 @@ export function Hero({ isLoaded }: { isLoaded: boolean }) {
             aria-hidden
             className="pointer-events-none font-display text-[min(13.0443vw,250.45px)] leading-none font-bold whitespace-nowrap select-none lg:absolute lg:top-[57.96%] lg:inset-x-0 lg:flex lg:justify-center lg:gap-4"
           >
-            <span className="text-primary-500">HANS</span>
-            <span className="text-[#e5e2e1]">DOSSOU</span>
+            <motion.span variants={wordmarkSlide(-500)} className="text-primary-500">
+              <motion.span style={reduceMotion ? undefined : { x: leftX }} className="inline-block">
+                HANS
+              </motion.span>
+            </motion.span>
+            <motion.span variants={wordmarkSlide(500)} className="text-[#e5e2e1]">
+              <motion.span style={reduceMotion ? undefined : { x: rightX }} className="inline-block">
+                DOSSOU
+              </motion.span>
+            </motion.span>
           </motion.div>
 
           {/*
@@ -272,16 +345,20 @@ export function Hero({ isLoaded }: { isLoaded: boolean }) {
           <div className="aspect-[624/938] lg:absolute lg:bottom-0 lg:left-[calc(50%+4px)] lg:w-[32.5%] lg:-translate-x-1/2">
             <motion.div variants={item} className="size-full">
               <motion.div style={reduceMotion ? undefined : { y: portraitParallaxY }} className="size-full">
-                <HeroPortrait />
+                <PortraitReveal>
+                  <HeroPortrait />
+                </PortraitReveal>
               </motion.div>
             </motion.div>
           </div>
 
           <motion.div
             variants={item}
-            className="lg:absolute lg:top-[30.1%] lg:left-[4.6875%] lg:w-[34.9%] lg:space-y-16"
+            className="lg:absolute lg:top-[30.1%] lg:left-[4.6875%] lg:w-[34.9%]"
           >
-            <HeroText />
+            <motion.div style={reduceMotion ? undefined : { y: textY }} className="lg:space-y-16">
+              <HeroText />
+            </motion.div>
           </motion.div>
 
           <div className="flex flex-col gap-[23px] lg:absolute lg:top-[44.64%] lg:left-[79.9%] lg:w-[14.53%] lg:-translate-y-1/2">

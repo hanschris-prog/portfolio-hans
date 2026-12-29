@@ -1,8 +1,9 @@
-import { motion } from "motion/react";
-import { useEffect, useMemo, useRef, useState, type Ref } from "react";
+import { motion, useMotionValue, useReducedMotion, useSpring } from "motion/react";
+import { useEffect, useMemo, useRef, useState, type PointerEvent, type Ref } from "react";
 import { useContent } from "../data/content";
 import type { SiteContent } from "../data/mergeContent";
 import { useInView } from "../hooks/useInView";
+import { EASE_OUT_EXPO, SplitReveal } from "./motion/SplitReveal";
 
 /*
   Les projets ont maintenant de vrais visuels (voir src/data/projects.ts), mais pas encore de
@@ -10,16 +11,6 @@ import { useInView } from "../hooks/useInView";
   déroutant pour un visiteur : on garde donc un <div> qui ne navigue nulle part, avec un overlay
   au survol qui révèle le titre, le sous-titre et la catégorie du projet.
 */
-/** Fusionne le ref transmis par le parent (suivi du carrousel mobile) et un ref local (reveal). */
-function mergeRefs<T>(...refs: Array<Ref<T> | undefined>) {
-  return (node: T | null) => {
-    for (const ref of refs) {
-      if (typeof ref === "function") ref(node);
-      else if (ref) (ref as { current: T | null }).current = node;
-    }
-  };
-}
-
 function ProjectCard({
   project,
   className = "",
@@ -31,29 +22,64 @@ function ProjectCard({
   ref?: Ref<HTMLDivElement>;
   dataIndex?: number;
 }) {
-  // Wrapper dédié au fondu+translateY d'entrée (cascade légère entre les cartes) : séparé de la
-  // carte elle-même pour que le hover (whileHover, piloté par Motion en inline transform) et le
-  // reveal (transform CSS) n'animent pas la même propriété sur le même nœud.
-  const { ref: revealRef, isVisible } = useInView<HTMLDivElement>({ threshold: 0.15 });
+  // Entrée : la carte se dévoile de bas en haut pendant que l'image dézoome. Au survol, elle
+  // s'incline en 3D vers le curseur. L'observation reste sur le wrapper, jamais masqué.
+  const reduceMotion = useReducedMotion();
+  const delay = ((dataIndex ?? 0) % 3) * 0.12;
+  const rotateX = useSpring(useMotionValue(0), { stiffness: 180, damping: 18 });
+  const rotateY = useSpring(useMotionValue(0), { stiffness: 180, damping: 18 });
+
+  function tilt(e: PointerEvent<HTMLDivElement>) {
+    if (reduceMotion || e.pointerType !== "mouse") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    rotateY.set(((e.clientX - rect.left) / rect.width - 0.5) * 12);
+    rotateX.set((0.5 - (e.clientY - rect.top) / rect.height) * 12);
+  }
 
   return (
-    <div
-      ref={mergeRefs(ref, revealRef)}
+    <motion.div
+      ref={ref}
+      layout="position"
       data-index={dataIndex}
-      className={`reveal ${isVisible ? "is-visible" : ""} ${className}`}
-      style={{ transitionDelay: `${Math.min(dataIndex ?? 0, 5) * 70}ms` }}
+      className={className}
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.15 }}
     >
       <motion.div
-        whileHover={{ y: -4 }}
-        transition={{ duration: 0.2, ease: "easeOut" }}
-        className="group relative aspect-[499/491] overflow-hidden rounded-[20px]"
+        variants={{
+          hidden: { clipPath: "inset(100% 0% 0% 0%)", y: 60 },
+          visible: {
+            clipPath: "inset(0% 0% 0% 0%)",
+            y: 0,
+            transition: { duration: 1, delay, ease: EASE_OUT_EXPO },
+            transitionEnd: { clipPath: "none" },
+          },
+        }}
       >
+        <motion.div
+          onPointerMove={tilt}
+          onPointerLeave={() => {
+            rotateX.set(0);
+            rotateY.set(0);
+          }}
+          style={{ rotateX, rotateY, transformPerspective: 900 }}
+          className="group relative aspect-[499/491] overflow-hidden rounded-[20px]"
+        >
+          <motion.div
+            className="size-full"
+            variants={{
+              hidden: { scale: 1.4 },
+              visible: { scale: 1, transition: { duration: 1.4, delay, ease: EASE_OUT_EXPO } },
+            }}
+          >
         <img
           loading="lazy"
           src={project.thumbnail}
           alt={project.title}
-          className="size-full object-cover transition-transform duration-300 group-hover:scale-105"
+          className="size-full object-cover transition-transform duration-300 group-hover:scale-110"
         />
+          </motion.div>
         {/*
           Sur mobile il n'y a pas de vrai :hover — le survol ne se déclenche jamais au toucher, donc
           l'overlay restait invisible en permanence. On l'affiche par défaut sous sm, et on repasse
@@ -112,8 +138,9 @@ function ProjectCard({
             className="absolute inset-0 z-0 sm:hidden"
           />
         )}
+        </motion.div>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -180,7 +207,7 @@ export function Projects() {
       <div className="mx-auto flex max-w-[1586px] flex-col items-center gap-14">
         <div className="flex flex-col items-center gap-8 text-center">
           <div ref={titleRef} className={`reveal space-y-3 ${titleVisible ? "is-visible" : ""}`}>
-            <h2 className="font-display text-3xl font-bold text-secondary-50 md:text-5xl">Projets récents</h2>
+            <SplitReveal text="Projets récents" className="font-display text-3xl font-bold text-secondary-50 md:text-5xl" />
             <p className="max-w-4xl text-lg text-primary-100 max-lg:text-justify md:text-2xl">
               Mon objectif est de vous accompagner à chaque étape de votre projet, en apportant une vision créative
               complète — UX/UI Web &amp; Mobile, et Graphisme.

@@ -9,7 +9,7 @@ import iconImage from "../assets/figma/icon-image.svg";
 import iconAiLayout from "../assets/figma/icon-ai-layout.svg";
 import iconSparkles from "../assets/figma/icon-sparkles.svg";
 import { useContent } from "../data/content";
-import { useInView } from "../hooks/useInView";
+import { EASE_OUT_EXPO, SplitReveal } from "./motion/SplitReveal";
 
 const ICONS: Record<string, string> = {
   users: iconUsers,
@@ -26,14 +26,19 @@ const ICONS: Record<string, string> = {
 type Strength = { icon: string; label: string };
 
 /** Carte compacte icône en haut / libellé en bas, pour la grille mobile 2 colonnes (< sm). */
-function StrengthCardMobile({ item }: { item: Strength }) {
+function StrengthCardMobile({ item, index }: { item: Strength; index: number }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-xl bg-white p-4 text-center drop-shadow-[0px_4px_6px_rgba(0,0,0,0.05)]">
+    <motion.div
+      initial={{ opacity: 0, scale: 0.7 }}
+      whileInView={{ opacity: 1, scale: 1 }}
+      viewport={{ once: true, amount: 0.3 }}
+      transition={{ duration: 0.5, delay: (index % 2) * 0.1, ease: EASE_OUT_EXPO }}
+      className="flex flex-col items-center justify-center gap-3 rounded-xl bg-white p-4 text-center drop-shadow-[0px_4px_6px_rgba(0,0,0,0.05)]">
       <span className="flex size-11 shrink-0 items-center justify-center rounded-full border border-secondary-500 bg-white">
         <img src={ICONS[item.icon] ?? iconStar} alt="" className="size-5" />
       </span>
       <p className="text-[13px] leading-tight text-primary-900">{item.label}</p>
-    </div>
+    </motion.div>
   );
 }
 
@@ -43,13 +48,13 @@ function StrengthCardMobile({ item }: { item: Strength }) {
  * même séparation reveal/hover que Projects.tsx pour ne pas faire concurrence sur `transform`.
  */
 function StrengthCard({ item, index }: { item: Strength; index: number }) {
-  const { ref, isVisible } = useInView<HTMLDivElement>({ threshold: 0.15 });
-
   return (
-    <div
-      ref={ref}
-      className={`reveal ${isVisible ? "is-visible" : ""}`}
-      style={{ transitionDelay: `${Math.min(index, 7) * 60}ms` }}
+    <motion.div
+      initial={{ opacity: 0, rotateX: -70, y: 60 }}
+      whileInView={{ opacity: 1, rotateX: 0, y: 0 }}
+      viewport={{ once: true, amount: 0.2 }}
+      transition={{ duration: 0.8, delay: (index % 4) * 0.1, ease: EASE_OUT_EXPO }}
+      style={{ transformPerspective: 800 }}
     >
       <motion.div
         whileHover={{ y: -4 }}
@@ -61,23 +66,17 @@ function StrengthCard({ item, index }: { item: Strength; index: number }) {
         </div>
         <p className="text-2xl leading-tight text-primary-900">{item.label}</p>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }
 
 export function Strengths() {
   const { strengths } = useContent();
-  const { ref: titleRef, isVisible: titleVisible } = useInView<HTMLHeadingElement>({ threshold: 0.3 });
 
   return (
     <section className="bg-primary-900 px-6 py-16 md:px-[167px] lg:py-24">
       <div className="mx-auto flex max-w-[1586px] flex-col gap-12">
-        <h2
-          ref={titleRef}
-          className={`reveal font-display text-3xl font-bold text-secondary-50 md:text-5xl ${titleVisible ? "is-visible" : ""}`}
-        >
-          Mes points forts
-        </h2>
+        <SplitReveal text="Mes points forts" className="font-display text-3xl font-bold text-secondary-50 md:text-5xl" />
 
         {/*
           Mobile (< sm) : pas de défilement — grille statique 2 colonnes, tout visible d'un
@@ -85,8 +84,8 @@ export function Strengths() {
           seul sur une 5e rangée). À partir de sm, grille classique comme avant.
         */}
         <div className="grid grid-cols-2 gap-3 sm:hidden">
-          {strengths.map((item) => (
-            <StrengthCardMobile key={item.label} item={item} />
+          {strengths.map((item, i) => (
+            <StrengthCardMobile key={item.label} item={item} index={i} />
           ))}
         </div>
 
