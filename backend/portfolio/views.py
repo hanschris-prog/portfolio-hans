@@ -94,7 +94,7 @@ def gallery(request):
     """Œuvres de la galerie. Séparé de /api/content pour ne pas alourdir la page d'accueil."""
     works = visible(models.Artwork).filter(image__isnull=False)
     response = JsonResponse({"works": [
-        {"id": str(a.pk), "title": a.title, "category": a.category, "description": a.description,
+        {"id": str(a.pk), "title": a.title, "category": a.category, "project": a.project, "description": a.description,
          "year": a.year, "image": file_url(a.image_id), "thumbnail": file_url(a.thumbnail_id or a.image_id)}
         for a in works
     ]})

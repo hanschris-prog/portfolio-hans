@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import logoHansD from "../assets/figma/logo-hansd.svg";
 import { useContent } from "../data/content";
 import { createGallery, type Gallery } from "./scene";
-import { CATEGORIES, PER_ROOM, filterWorks, galleryWorks, roomCount, type Work } from "./works";
+import { CATEGORIES, PER_ROOM, filterWorks, galleryWorks, projectNames, roomCount, type Work } from "./works";
 
 const pill = "rounded-full bg-primary-900/85 px-4 py-2 text-sm whitespace-nowrap text-secondary-50 disabled:opacity-30";
 const gold = "rounded-full bg-secondary-500 px-5 py-2.5 text-sm font-bold whitespace-nowrap text-primary-900";
@@ -25,11 +25,24 @@ function Chips({ value, onChange, className = "" }: { value: string | null; onCh
   );
 }
 
+function ProjectSelect({ names, value, onChange }: { names: string[]; value: string; onChange: (p: string) => void }) {
+  if (!names.length) return null;
+  return (
+    <select aria-label="Choisir un projet" value={value} onChange={(e) => onChange(e.target.value)} className={`${pill} max-w-[14rem]`}>
+      <option value="">Tous les projets</option>
+      {names.map((name) => (
+        <option key={name} value={name}>{name}</option>
+      ))}
+    </select>
+  );
+}
+
 export function GalleryPage() {
   const { projects } = useContent();
   // `undefined` : réponse attendue ; `null` : API indisponible.
   const [answer, setAnswer] = useState<unknown>(undefined);
   const [category, setCategory] = useState<string | null>(null);
+  const [project, setProject] = useState("");
   const [room, setRoom] = useState(0);
   const [selected, setSelected] = useState<number | null>(null);
   const [entered, setEntered] = useState(false);
@@ -55,7 +68,8 @@ export function GalleryPage() {
 
   const loaded = answer !== undefined;
   const all = useMemo(() => (loaded ? galleryWorks(answer, projects) : []), [loaded, answer, projects]);
-  const list = useMemo(() => filterWorks(all, category), [all, category]);
+  const list = useMemo(() => filterWorks(all, category, "", project), [all, category, project]);
+  const names = useMemo(() => projectNames(all), [all]);
   const rooms = roomCount(list.length);
   const shown = useMemo(() => list.slice(room * PER_ROOM, room * PER_ROOM + PER_ROOM), [list, room]);
 
@@ -99,6 +113,12 @@ export function GalleryPage() {
     restart();
   }
 
+  /** Un projet se regarde en entier, tous types confondus. */
+  function goProject(next: string) {
+    setProject(next);
+    goCategory(null);
+  }
+
   /** Visite guidée : œuvre après œuvre, puis salle suivante. */
   function tour(direction: 1 | -1) {
     let next = step.current < 0 && direction < 0 ? shown.length - 1 : step.current + direction;
@@ -119,13 +139,20 @@ export function GalleryPage() {
   }
 
   function pick(work: Work) {
+    // Choisie depuis le mur, l'œuvre peut être hors du filtre en cours.
+    let within = list;
+    if (!list.includes(work)) {
+      within = all;
+      setCategory(null);
+      setProject("");
+    }
     setGridOpen(false);
     if (no3d) return setZoomed(work);
     setEntered(true);
-    const index = list.indexOf(work);
+    const index = within.indexOf(work);
     const target = Math.floor(index / PER_ROOM);
     step.current = index % PER_ROOM;
-    if (target === room) gallery.current?.view(step.current);
+    if (target === room && within === list) gallery.current?.view(step.current);
     else {
       pending.current = step.current;
       setRoom(target);
@@ -150,7 +177,10 @@ export function GalleryPage() {
             <button type="button" className={pill} onClick={restart}>Entrée</button>
           </div>
         </div>
-        <Chips value={category} onChange={goCategory} className="fixed inset-x-0 top-16 justify-center-safe overflow-x-auto px-3 pb-1 [scrollbar-width:none]" />
+        <div className="fixed inset-x-0 top-16 flex flex-col items-center gap-2">
+          <Chips value={category} onChange={goCategory} className="w-full justify-center-safe overflow-x-auto px-3 pb-1 [scrollbar-width:none]" />
+          <ProjectSelect names={names} value={project} onChange={goProject} />
+        </div>
 
         {([-1, 1] as const).map((direction) => (
           <button
@@ -176,9 +206,12 @@ export function GalleryPage() {
           {work && (
             <div aria-live="polite" className="pointer-events-auto w-full max-w-md rounded-2xl border border-primary-500 bg-primary-900/90 px-4 py-3 text-center">
               <p className="font-bold">{work.title}</p>
-              <p className="text-sm text-secondary-400">{[work.category, work.year].filter(Boolean).join(" · ")}</p>
+              <p className="text-sm text-secondary-400">{[work.project, work.category, work.year].filter(Boolean).join(" · ")}</p>
               {work.description && <p className="mt-1 text-sm text-primary-100">{work.description}</p>}
               <button type="button" className={`${pill} mt-2 underline`} onClick={() => setZoomed(work)}>Voir en grand</button>
+              {work.project && work.project !== project && (
+                <button type="button" className={`${pill} mt-2 underline`} onClick={() => goProject(work.project!)}>Tout le projet</button>
+              )}
             </div>
           )}
           <div className="pointer-events-auto flex items-center justify-center gap-2">
@@ -223,7 +256,7 @@ export function GalleryPage() {
       )}
 
       {(gridOpen || no3d) && loaded && (
-        <AllWorks works={all} initial={category} onPick={pick} onClose={no3d ? null : () => setGridOpen(false)} inert={zoomed !== null} />
+        <AllWorks works={all} initial={category} initialProject={project} onPick={pick} onClose={no3d ? null : () => setGridOpen(false)} inert={zoomed !== null} />
       )}
 
       {zoomed && <Zoom work={zoomed} onClose={() => setZoomed(null)} />}
@@ -232,12 +265,13 @@ export function GalleryPage() {
 }
 
 /** Mur « Tout voir » : toutes les œuvres en grille, avec filtres et recherche. */
-function AllWorks({ works, initial, onPick, onClose, inert }: {
-  works: Work[]; initial: string | null; onPick: (w: Work) => void; onClose: (() => void) | null; inert: boolean;
+function AllWorks({ works, initial, initialProject, onPick, onClose, inert }: {
+  works: Work[]; initial: string | null; initialProject: string; onPick: (w: Work) => void; onClose: (() => void) | null; inert: boolean;
 }) {
   const [category, setCategory] = useState(initial);
   const [query, setQuery] = useState("");
-  const found = filterWorks(works, category, query);
+  const [project, setProject] = useState(initialProject);
+  const found = filterWorks(works, category, query, project);
   return (
     <div inert={inert} className="fixed inset-0 z-10 flex flex-col bg-primary-900">
       <header className="flex flex-wrap items-center gap-2 border-b border-primary-500 p-3">
@@ -255,6 +289,7 @@ function AllWorks({ works, initial, onPick, onClose, inert }: {
           <a href="/" className={pill}>Retour au portfolio</a>
         )}
         <Chips value={category} onChange={setCategory} className="w-full flex-wrap" />
+        <ProjectSelect names={projectNames(works)} value={project} onChange={setProject} />
       </header>
       {/* `loading="lazy"` : seules les vignettes proches de l'écran sont téléchargées. */}
       <ul className="grid flex-1 grid-cols-[repeat(auto-fill,minmax(150px,1fr))] content-start gap-2.5 overflow-y-auto overscroll-contain p-3">

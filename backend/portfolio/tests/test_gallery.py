@@ -2,6 +2,7 @@ import io
 
 from django.conf import settings
 from django.contrib.auth.models import User
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from PIL import Image
 
@@ -61,3 +62,30 @@ class GalleryAdminTests(TestCase):
             with Image.open(io.BytesIO(bytes(media.content))) as image:
                 self.assertEqual(image.size, size)
         self.assertEqual(self.client.get(self.base).status_code, 200)
+
+    def test_several_images_of_a_project_are_added_one_by_one(self):
+        url = f"{self.base}lot/"
+        self.assertContains(self.client.get(url), "Envoyer les images")
+        self.assertContains(self.client.get(self.base), "Ajouter plusieurs images")
+        for number, category in [(2, "Réseaux sociaux"), (1, "Logos et identités")]:
+            response = self.client.post(url, {"project": "Médias Sans Filtre", "category": category, "number": number,
+                                              "year": "", "image": png()})
+            self.assertEqual(response.status_code, 201)
+        works = self.client.get("/api/galerie").json()["works"]
+        self.assertEqual([w["title"] for w in works], ["Médias Sans Filtre 1", "Médias Sans Filtre 2"])
+        self.assertEqual({w["project"] for w in works}, {"Médias Sans Filtre"})
+        self.assertTrue(all(a.thumbnail_id for a in Artwork.objects.all()))
+
+    def test_a_bad_file_or_missing_project_is_refused(self):
+        url = f"{self.base}lot/"
+        data = {"project": "", "category": "Réseaux sociaux", "number": 1, "image": SimpleUploadedFile("a.png", b"nope")}
+        response = self.client.post(url, data)
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("nom du projet", response.json()["error"])
+        self.assertEqual(Artwork.objects.count(), 0)
+
+    def test_visitors_cannot_use_the_bulk_page(self):
+        self.client.logout()
+        response = self.client.post(f"{self.base}lot/", {"project": "x", "number": 1, "image": png()})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(Artwork.objects.count(), 0)

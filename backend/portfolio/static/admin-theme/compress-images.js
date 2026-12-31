@@ -53,6 +53,14 @@
     return new File([blob], file.name.replace(/\.[^.]*$/, "") + "." + extension, { type: blob.type });
   }
 
+  // Utilisé aussi par la page « Ajouter plusieurs images ».
+  window.portfolioImages = {
+    budget: BUDGET,
+    prepare: function (file) {
+      return file.size <= BUDGET ? Promise.resolve(file) : lighten(file, BUDGET);
+    },
+  };
+
   function note(input, text) {
     var line = input.parentNode.querySelector(".compress-note");
     if (!line) {

@@ -1,5 +1,9 @@
 from django import forms
 from django.contrib import admin
+from django.core.exceptions import PermissionDenied
+from django.http import JsonResponse
+from django.template.response import TemplateResponse
+from django.urls import path
 from django.utils.html import format_html
 
 from . import media, models
@@ -111,14 +115,25 @@ image_admin(models.Testimonial, "Nouvelle photo")
 THUMBNAIL_SIDE = 1024
 
 
+class BulkImageForm(forms.Form):
+    project = forms.CharField(max_length=80, error_messages={"required": "Indiquez le nom du projet."})
+    category = forms.ChoiceField(choices=models.Artwork.CATEGORIES)
+    year = forms.IntegerField(required=False, min_value=1990, max_value=2100)
+    number = forms.IntegerField(min_value=1, max_value=999)
+    image = forms.FileField()
+
+    def clean_image(self):
+        return media.prepare_artwork(self.cleaned_data["image"])
+
+
 @admin.register(models.Artwork)
 class ArtworkAdmin(ImageAdmin):
     form = upload_form(models.Artwork, "image", "Nouvelle image", media.prepare_artwork, required=True)
-    list_display = ["miniature", "__str__", "category", "featured", "order", "published"]
+    list_display = ["miniature", "__str__", "project", "category", "featured", "order", "published"]
     list_display_links = ["miniature", "__str__"]
     list_editable = ["category", "featured", "order", "published"]
-    list_filter = ["category", "featured", "published"]
-    search_fields = ["title", "description"]
+    list_filter = ["project", "category", "featured", "published"]
+    search_fields = ["title", "project", "description"]
     list_per_page = 50
     save_on_top = True
 
@@ -126,10 +141,43 @@ class ArtworkAdmin(ImageAdmin):
     def miniature(self, obj):
         return format_html('<img src="{}" style="max-height:52px">', obj.thumbnail.url) if obj.thumbnail else "—"
 
+    def get_urls(self):
+        bulk = path("lot/", self.admin_site.admin_view(self.bulk_view), name="portfolio_artwork_bulk")
+        return [bulk, *super().get_urls()]
+
+    def bulk_view(self, request):
+        """Plusieurs images d'un même projet. La page les envoie une par une (limite de Vercel)."""
+        if not self.has_add_permission(request):
+            raise PermissionDenied
+        if request.method == "POST":
+            form = BulkImageForm(request.POST, request.FILES)
+            if not form.is_valid():
+                return JsonResponse({"ok": False, "error": " ".join(e for errors in form.errors.values() for e in errors)}, status=400)
+            data = form.cleaned_data
+            content, content_type = data["image"]
+            work = models.Artwork(
+                title=f"{data['project'][:110]} {data['number']}", project=data["project"],
+                category=data["category"], year=data["year"],
+                image=models.Media.objects.create(content=content, content_type=content_type),
+            )
+            self.make_thumbnail(work)
+            work.save()
+            self.log_addition(request, work, "Ajout par lot")
+            return JsonResponse({"ok": True}, status=201)
+        context = {
+            **self.admin_site.each_context(request), "opts": self.opts, "title": "Ajouter plusieurs images",
+            "categories": [c for c, _ in models.Artwork.CATEGORIES],
+            "projects": models.Artwork.objects.exclude(project="").values_list("project", flat=True).distinct().order_by("project"),
+        }
+        return TemplateResponse(request, "admin/portfolio/artwork/bulk.html", context)
+
+    def make_thumbnail(self, obj):
+        content, content_type = media.thumbnail_of(bytes(obj.image.content), THUMBNAIL_SIDE)
+        obj.thumbnail = models.Media.objects.create(content=content, content_type=content_type)
+
     def save_model(self, request, obj, form, change):
         if form.cleaned_data.get("new_image") or not obj.thumbnail_id:
-            content, content_type = media.thumbnail_of(bytes(obj.image.content), THUMBNAIL_SIDE)
-            obj.thumbnail = models.Media.objects.create(content=content, content_type=content_type)
+            self.make_thumbnail(obj)
         super().save_model(request, obj, form, change)
 
 

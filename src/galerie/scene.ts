@@ -7,7 +7,7 @@ const W = 16, D = 20, H = 4.2, EYE = 1.6;
 // Une salle : trois zones de deux présentoirs, deux cadres par face, soit 24 œuvres.
 const ZONES = [[-3, 2], [3, 0.2], [-4.2, -5]] as const;
 const SHORT: Record<string, string> = {
-  "Affiches et flyers": "AFFICHES", "Logos et identités": "LOGOS", "Mockups et packaging": "MOCKUPS",
+  "Affiches et flyers": "AFFICHES", "Logos et identités": "LOGOS", "Mockups et packaging": "MOCKUPS", "Réseaux sociaux": "RÉSEAUX",
 };
 
 export type Gallery = {
@@ -283,7 +283,7 @@ export function createGallery(host: HTMLElement, onSelect: (index: number | null
       g.fillStyle = "#e4b374";
       g.textAlign = "center";
       g.font = "800 62px Manrope, system-ui";
-      g.fillText(name, 340, 90);
+      g.fillText(name, 340, 90, 640);
     });
     mesh(new THREE.PlaneGeometry(1.7, 0.34), new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, map: texture }), x, 3.6, z + 0.3, hall);
     for (const dx of [-0.7, 0.7]) mesh(new THREE.CylinderGeometry(0.006, 0.006, 0.45, 6), metal, x + dx, 3.98, z + 0.3, hall);
@@ -517,7 +517,10 @@ export function createGallery(host: HTMLElement, onSelect: (index: number | null
         }
         if (inZone.length) {
           const categories = [...new Set(inZone.map((n) => works[n].category))];
-          zoneSign(cx, cz, (categories.length === 1 && SHORT[categories[0]]) || "SÉLECTION");
+          const projects = [...new Set(inZone.map((n) => works[n].project ?? ""))];
+          // Une zone d'un seul projet porte son nom, sinon le type de visuels.
+          const name = projects.length === 1 && projects[0] && projects[0].length <= 22 ? projects[0].toLocaleUpperCase("fr") : "";
+          zoneSign(cx, cz, name || (categories.length === 1 && SHORT[categories[0]]) || "SÉLECTION");
         }
       });
     },

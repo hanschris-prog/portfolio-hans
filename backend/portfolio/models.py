@@ -78,10 +78,15 @@ class ProjectImage(models.Model):
 class Artwork(Ordered):
     """Une œuvre de la galerie (page /galerie.html)."""
 
-    CATEGORIES = [(c, c) for c in ("Affiches et flyers", "Logos et identités", "Mockups et packaging")]
+    CATEGORIES = [(c, c) for c in ("Affiches et flyers", "Logos et identités", "Mockups et packaging", "Réseaux sociaux")]
 
     title = models.CharField("titre", max_length=120)
     category = models.CharField("catégorie", max_length=40, choices=CATEGORIES, default=CATEGORIES[0][0])
+    # Valeur par défaut en base : la version déjà en ligne peut continuer à ajouter des œuvres.
+    project = models.CharField(
+        "projet", max_length=80, blank=True, default="", db_default="",
+        help_text="Exemple : Médias Sans Filtre. Regroupe les visuels d'un même client.",
+    )
     description = models.CharField("description courte", max_length=200, blank=True)
     year = models.PositiveSmallIntegerField("année", null=True, blank=True)
     featured = models.BooleanField("à la une", default=False, help_text="Montrée en premier, dès l'entrée.")

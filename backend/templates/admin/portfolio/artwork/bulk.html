@@ -1,0 +1,44 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrahead %}
+{{ block.super }}
+<script src="{% static 'admin-theme/bulk-upload.js' %}" defer></script>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Accueil</a> &rsaquo;
+  <a href="{% url 'admin:portfolio_artwork_changelist' %}">Galerie</a> &rsaquo; {{ title }}
+</div>
+{% endblock %}
+
+{% block content %}
+<form id="bulk" method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <fieldset class="module aligned">
+    <div class="form-row">
+      <label class="required" for="bulk-project">Projet :</label>
+      <input id="bulk-project" name="project" maxlength="80" list="bulk-projects" required class="vTextField">
+      <datalist id="bulk-projects">{% for name in projects %}<option value="{{ name }}">{% endfor %}</datalist>
+      <div class="help">Exemple : Médias Sans Filtre.</div>
+    </div>
+    <div class="form-row">
+      <label for="bulk-category">Type par défaut :</label>
+      <select id="bulk-category" name="category">{% for c in categories %}<option>{{ c }}</option>{% endfor %}</select>
+    </div>
+    <div class="form-row">
+      <label for="bulk-year">Année :</label>
+      <input id="bulk-year" name="year" type="number" min="1990" max="2100">
+    </div>
+    <div class="form-row">
+      <label class="required" for="bulk-files">Images :</label>
+      <input id="bulk-files" type="file" accept="image/png,image/jpeg,image/webp" multiple required>
+      <div class="help">Choisissez toutes les images en une fois. Vous pourrez changer le type de chacune.</div>
+    </div>
+  </fieldset>
+  <ul id="bulk-list"></ul>
+  <p id="bulk-status" role="status"></p>
+  <div class="submit-row"><input type="submit" class="default" value="Envoyer les images"></div>
+</form>
+{% endblock %}

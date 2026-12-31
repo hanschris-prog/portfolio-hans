@@ -918,3 +918,8 @@ body.login {
     padding: 24px 20px 40px;
   }
 }
+
+/* Ajout de plusieurs images d'un projet. */
+#bulk-list { padding: 0; }
+#bulk-list li { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; list-style: none; padding: 8px 0; }
+#bulk-list span { flex: 1; min-width: 180px; overflow-wrap: anywhere; }
