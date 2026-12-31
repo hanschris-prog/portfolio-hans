@@ -35,12 +35,49 @@ def prepare_image(upload, max_side=MAX_SIDE):
     return output.getvalue(), "image/webp"
 
 
+# Visuels de création (galerie, images de projet) : la netteté passe avant le poids.
+ARTWORK_SIDE = 3200
+# Vercel refuse aussi les réponses de plus de ~4,5 Mo.
+ARTWORK_BYTES = 3_500_000
+
+
+def _webp(image, **options):
+    output = io.BytesIO()
+    image.save(output, "WEBP", method=4, **options)
+    return output.getvalue()
+
+
+def prepare_artwork(upload):
+    data = _read(upload)
+    try:
+        with Image.open(io.BytesIO(data), formats=IMAGE_FORMATS) as source:
+            lossless = source.format == "PNG"
+            image = ImageOps.exif_transpose(source)
+            profile = source.info.get("icc_profile")  # garde les couleurs d'origine
+            if image.mode not in ("RGB", "RGBA"):
+                image = image.convert("RGBA")
+                profile = None
+            image.thumbnail((ARTWORK_SIDE, ARTWORK_SIDE), Image.Resampling.LANCZOS)
+            extra = {"icc_profile": profile} if profile else {}
+            # Un PNG (aplats, texte) reste sans perte tant qu'il n'est pas trop lourd.
+            options = ([{"lossless": True}] if lossless else []) + [{"quality": q} for q in (95, 92, 88)]
+            while True:
+                for option in options:
+                    content = _webp(image, **option, **extra)
+                    if len(content) <= ARTWORK_BYTES:
+                        return content, "image/webp"
+                image = image.resize((image.width * 4 // 5, image.height * 4 // 5), Image.Resampling.LANCZOS)
+    except Exception as error:
+        raise ValidationError("Image illisible. Formats acceptés : PNG, JPEG, WebP.") from error
+
+
 def thumbnail_of(content, side):
     """Copie réduite d'une image déjà contrôlée (contenu WebP)."""
     with Image.open(io.BytesIO(content), formats=["WEBP"]) as image:
-        image.thumbnail((side, side))
+        profile = image.info.get("icc_profile")
+        image.thumbnail((side, side), Image.Resampling.LANCZOS)
         output = io.BytesIO()
-        image.save(output, "WEBP", quality=82)
+        image.save(output, "WEBP", quality=90, **({"icc_profile": profile} if profile else {}))
     return output.getvalue(), "image/webp"
 
 

@@ -274,6 +274,8 @@ function AllWorks({ works, initial, onPick, onClose, inert }: {
 
 function Zoom({ work, onClose }: { work: Work; onClose: () => void }) {
   const close = useRef<HTMLButtonElement>(null);
+  // Taille réelle : pour juger les détails, on fait défiler l'image.
+  const [actual, setActual] = useState(false);
   useEffect(() => {
     close.current?.focus();
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -283,7 +285,16 @@ function Zoom({ work, onClose }: { work: Work; onClose: () => void }) {
   return (
     <div role="dialog" aria-modal="true" aria-label={work.title} className="fixed inset-0 z-20 flex flex-col items-center gap-3 bg-primary-900/97 p-3">
       <button ref={close} type="button" className={`${pill} self-end`} onClick={onClose}>Fermer ✕</button>
-      <img src={work.image} alt={work.title} className="min-h-0 w-full flex-1 object-contain" />
+      <div className="flex min-h-0 w-full flex-1 overflow-auto">
+        <button
+          type="button"
+          aria-label={actual ? "Ajuster à l’écran" : "Voir en taille réelle"}
+          onClick={() => setActual(!actual)}
+          className={actual ? "m-auto shrink-0 cursor-zoom-out" : "size-full cursor-zoom-in"}
+        >
+          <img src={work.image} alt={work.title} className={actual ? "max-w-none" : "size-full object-contain"} />
+        </button>
+      </div>
       <p className="text-center font-bold">{work.title}</p>
     </div>
   );

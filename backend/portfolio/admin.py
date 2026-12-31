@@ -77,7 +77,7 @@ class ProjectForm(upload_form(models.Project, "image", "Nouvelle image de couver
 
 class ProjectImageInline(admin.TabularInline):
     model = models.ProjectImage
-    form = upload_form(models.ProjectImage, "image", "Fichier image", media.prepare_image, required=True)
+    form = upload_form(models.ProjectImage, "image", "Fichier image", media.prepare_artwork, required=True)
     fields = ["preview", "new_image", "order"]
     readonly_fields = ["preview"]
     extra = 3
@@ -107,13 +107,13 @@ class ProjectAdmin(ImageAdmin):
 
 image_admin(models.Experience, "Nouveau logo")
 image_admin(models.Testimonial, "Nouvelle photo")
-# Vignette assez nette pour la salle en 3D, assez légère pour en charger 24 sur un téléphone.
-THUMBNAIL_SIDE = 720
+# Vignette nette pour la salle en 3D (l'original est chargé quand on s'approche d'une œuvre).
+THUMBNAIL_SIDE = 1024
 
 
 @admin.register(models.Artwork)
 class ArtworkAdmin(ImageAdmin):
-    form = upload_form(models.Artwork, "image", "Nouvelle image", media.prepare_image, required=True)
+    form = upload_form(models.Artwork, "image", "Nouvelle image", media.prepare_artwork, required=True)
     list_display = ["miniature", "__str__", "category", "featured", "order", "published"]
     list_display_links = ["miniature", "__str__"]
     list_editable = ["category", "featured", "order", "published"]

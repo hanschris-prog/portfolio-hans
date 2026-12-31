@@ -19,14 +19,14 @@ export type Gallery = {
   dispose(): void;
 };
 
-type Art = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial>;
+type Art = THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
 
 /** Lève une erreur si l'appareil n'a pas de 3D : la page montre alors la grille. */
 export function createGallery(host: HTMLElement, onSelect: (index: number | null) => void): Gallery {
   const phone = matchMedia("(pointer: coarse)").matches;
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const renderer = new THREE.WebGLRenderer({ antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, phone ? 1.5 : 2));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.95;
   renderer.shadowMap.enabled = true;
@@ -163,12 +163,44 @@ export function createGallery(host: HTMLElement, onSelect: (index: number | null
   const woodM = mat({ map: wood, roughness: 0.55 });
   const metal = mat({ color: "#14100d", roughness: 0.35, metalness: 0.85 });
   const loader = new THREE.TextureLoader();
+  const anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const sharp = (texture: THREE.Texture) => {
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = anisotropy;
+    return texture;
+  };
 
   let hall = new THREE.Group();
   scene.add(hall);
   let hits: THREE.Mesh[] = [];
   let arts: (Art | undefined)[] = [];
   let obstacles: number[][] = [];
+
+  // Une seule œuvre à la fois en haute définition : la mémoire des téléphones est limitée.
+  let hd: { art: Art; thumbnail: THREE.Texture | null; texture: THREE.Texture } | null = null;
+  let current: Work[] = [];
+  let wanted = -1;
+  function restoreHd() {
+    wanted = -1;
+    if (!hd) return;
+    hd.art.material.map = hd.thumbnail;
+    hd.texture.dispose();
+    hd = null;
+  }
+  function loadHd(index: number) {
+    restoreHd();
+    const work = current[index], art = arts[index], owner = hall;
+    if (!art || work.image === work.thumbnail) return;
+    wanted = index;
+    loader.load(work.image, (texture) => {
+      // Entre-temps, le visiteur a pu s'approcher d'une autre œuvre ou changer de salle.
+      if (owner !== hall || wanted !== index) return texture.dispose();
+      hd = { art, thumbnail: art.material.map, texture };
+      art.material.map = sharp(texture);
+      art.material.color.set("#fff");
+      art.material.needsUpdate = true;
+    });
+  }
 
   function clearHall() {
     hall.traverse((o) => {
@@ -180,6 +212,7 @@ export function createGallery(host: HTMLElement, onSelect: (index: number | null
       material.map?.dispose();
       material.dispose();
     });
+    restoreHd();
     scene.remove(hall);
     hall = new THREE.Group();
     scene.add(hall);
@@ -199,7 +232,8 @@ export function createGallery(host: HTMLElement, onSelect: (index: number | null
     faces.forEach((index, side) => {
       if (index === null) return;
       const s = side ? -1 : 1;
-      const material = mat({ color: "#2c3e50", roughness: 0.6 });
+      // Ni éclairage ni correction des couleurs : le visuel s'affiche tel que créé.
+      const material = new THREE.MeshBasicMaterial({ color: "#2c3e50", toneMapped: false });
       const art: Art = mesh(new THREE.PlaneGeometry(1, 1), material, 0, 0, s * 0.037, p);
       art.scale.set(0.9, 0.9, 1);
       art.rotation.y = side ? Math.PI : 0;
@@ -210,18 +244,16 @@ export function createGallery(host: HTMLElement, onSelect: (index: number | null
       loader.load(works[index].thumbnail, (texture) => {
         // La salle a pu changer pendant le chargement.
         if (owner !== hall) return texture.dispose();
-        texture.colorSpace = THREE.SRGBColorSpace;
-        texture.anisotropy = 8;
+        sharp(texture);
         const image = texture.image as HTMLImageElement;
         const ratio = image.width / image.height;
         // Le cadre suit les proportions du visuel : rien n'est coupé.
         const width = Math.min(0.96, 1.1 * ratio);
         art.scale.set(width, width / ratio, 1);
         material.color.set("#fff");
-        material.map = texture;
-        material.emissive.set("#fff");
-        material.emissiveIntensity = 0.12;
-        material.emissiveMap = texture;
+        // La haute définition est peut-être déjà affichée : la vignette attend son tour.
+        if (hd?.art === art) hd.thumbnail = texture;
+        else material.map = texture;
         material.needsUpdate = true;
       });
     });
@@ -463,12 +495,14 @@ export function createGallery(host: HTMLElement, onSelect: (index: number | null
     const to = centre.clone().addScaledVector(normal, distance);
     to.y = THREE.MathUtils.clamp(centre.y, 1.15, 2.1);
     onSelect(null);
+    loadHd(index);
     flyTo(to, Math.atan2(normal.x, normal.z), Math.atan2(centre.y - to.y, distance) - (cam.aspect < 0.8 ? 0.04 : 0.08), () => onSelect(index));
   }
 
   return {
     show(works) {
       clearHall();
+      current = works;
       // Les faces visibles depuis l'entrée sont remplies d'abord (12), puis les dos (12).
       const slot = (n: number) => (n < works.length ? n : null);
       ZONES.forEach(([cx, cz], z) => {

@@ -5,10 +5,21 @@ from django.contrib.auth.models import User
 from django.test import TestCase, override_settings
 from PIL import Image
 
-from portfolio.media import store_image
+from portfolio.media import prepare_artwork, store_image
 from portfolio.models import Artwork
 
 from .test_content import png
+
+
+class ArtworkQualityTests(TestCase):
+    def test_a_png_keeps_every_pixel_and_very_large_images_are_capped(self):
+        content, _ = prepare_artwork(png(2400, 1200))
+        with Image.open(io.BytesIO(content)) as image:
+            self.assertEqual(image.size, (2400, 1200))
+            self.assertEqual(image.convert("RGB").getpixel((10, 10)), (255, 0, 0))
+        content, _ = prepare_artwork(png(6000, 3000))
+        with Image.open(io.BytesIO(content)) as image:
+            self.assertEqual(image.size, (3200, 1600))
 
 
 class GalleryApiTests(TestCase):
@@ -46,7 +57,7 @@ class GalleryAdminTests(TestCase):
             "new_image": png(2000, 1000)})
         self.assertEqual(response.status_code, 302)
         work = Artwork.objects.get()
-        for media, size in ((work.image, (1600, 800)), (work.thumbnail, (720, 360))):
+        for media, size in ((work.image, (2000, 1000)), (work.thumbnail, (1024, 512))):
             with Image.open(io.BytesIO(bytes(media.content))) as image:
                 self.assertEqual(image.size, size)
         self.assertEqual(self.client.get(self.base).status_code, 200)
