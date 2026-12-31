@@ -126,6 +126,19 @@ class BulkImageForm(forms.Form):
         return media.prepare_artwork(self.cleaned_data["image"])
 
 
+class GroupForm(forms.Form):
+    project = forms.CharField(label="Projet", max_length=80, required=False, help_text="Vide : ne change pas.")
+    category = forms.ChoiceField(
+        label="Type", required=False, choices=[("", "— ne pas changer —"), *models.Artwork.CATEGORIES],
+    )
+
+    def clean(self):
+        data = super().clean()
+        if not data.get("project") and not data.get("category"):
+            raise forms.ValidationError("Indiquez un projet ou un type.")
+        return data
+
+
 @admin.register(models.Artwork)
 class ArtworkAdmin(ImageAdmin):
     form = upload_form(models.Artwork, "image", "Nouvelle image", media.prepare_artwork, required=True)
@@ -136,6 +149,23 @@ class ArtworkAdmin(ImageAdmin):
     search_fields = ["title", "project", "description"]
     list_per_page = 50
     save_on_top = True
+    actions = ["change_group"]
+
+    @admin.action(description="Changer le projet ou le type des œuvres cochées", permissions=["change"])
+    def change_group(self, request, queryset):
+        applied = "apply" in request.POST
+        form = GroupForm(request.POST if applied else None)
+        if applied and form.is_valid():
+            changes = {name: value for name, value in form.cleaned_data.items() if value}
+            count = queryset.update(**changes)
+            self.message_user(request, f"{count} œuvre(s) modifiée(s).")
+            return None
+        context = {
+            **self.admin_site.each_context(request), "opts": self.opts, "title": "Changer le projet ou le type",
+            "form": form, "works": queryset, "selected": request.POST.getlist("_selected_action"),
+            "select_across": request.POST.get("select_across", "0"),
+        }
+        return TemplateResponse(request, "admin/portfolio/artwork/change_group.html", context)
 
     @admin.display(description="aperçu")
     def miniature(self, obj):

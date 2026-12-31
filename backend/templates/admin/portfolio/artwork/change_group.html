@@ -1,0 +1,29 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Accueil</a> &rsaquo;
+  <a href="{% url 'admin:portfolio_artwork_changelist' %}">Galerie</a> &rsaquo; {{ title }}
+</div>
+{% endblock %}
+
+{% block content %}
+<p>{{ works|length }} œuvre(s) cochée(s).</p>
+<form method="post">
+  {% csrf_token %}
+  <fieldset class="module aligned">
+    {{ form.non_field_errors }}
+    {% for field in form %}
+    <div class="form-row">
+      {{ field.errors }}{{ field.label_tag }} {{ field }}
+      {% if field.help_text %}<div class="help">{{ field.help_text }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </fieldset>
+  <input type="hidden" name="action" value="change_group">
+  <input type="hidden" name="select_across" value="{{ select_across }}">
+  {% for pk in selected %}<input type="hidden" name="_selected_action" value="{{ pk }}">{% endfor %}
+  <div class="submit-row"><input type="submit" name="apply" class="default" value="Appliquer"></div>
+</form>
+<ul>{% for work in works %}<li>{{ work }}</li>{% endfor %}</ul>
+{% endblock %}

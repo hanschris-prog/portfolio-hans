@@ -89,3 +89,15 @@ class GalleryAdminTests(TestCase):
         response = self.client.post(f"{self.base}lot/", {"project": "x", "number": 1, "image": png()})
         self.assertEqual(response.status_code, 302)
         self.assertEqual(Artwork.objects.count(), 0)
+
+    def test_project_and_type_can_be_changed_for_several_works_at_once(self):
+        media = store_image(png())
+        works = [Artwork.objects.create(title=t, image=media, project="Nom.") for t in "ABC"]
+        data = {"action": "change_group", "_selected_action": [works[0].pk, works[1].pk]}
+        self.assertContains(self.client.post(self.base, data), "Appliquer")
+        self.assertContains(self.client.post(self.base, {**data, "apply": "1"}), "Indiquez un projet ou un type")
+        response = self.client.post(self.base, {**data, "apply": "1", "project": "Nom", "category": ""})
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            list(Artwork.objects.order_by("title").values_list("project", "category")),
+            [("Nom", "Affiches et flyers"), ("Nom", "Affiches et flyers"), ("Nom.", "Affiches et flyers")])
