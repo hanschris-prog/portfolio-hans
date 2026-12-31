@@ -16,7 +16,9 @@ export type Settings = {
 
 export type SiteContent = {
   settings: Settings;
-  projects: { id: string; title: string; subtitle: string; category: string; thumbnail: string; prototypeUrl?: string }[];
+  projects: { id: string; title: string; subtitle: string; category: string; thumbnail: string;
+    description?: string; prototypeUrl?: string; documentUrl?: string | null; gallery?: string[];
+  }[];
   experiences: {
     role: string; duration: string; period: string; description: string;
     logo: string; logoAlt: string; onLightCard?: boolean; largeLogo?: boolean;

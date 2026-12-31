@@ -47,7 +47,7 @@ def thumbnail_of(content, side):
 def prepare_pdf(upload):
     data = _read(upload)
     if not data.startswith(b"%PDF-"):
-        raise ValidationError("Le CV doit être un fichier PDF.")
+        raise ValidationError("Ce fichier doit être un PDF.")
     return data, "application/pdf"
 
 

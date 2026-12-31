@@ -5,6 +5,69 @@ import type { SiteContent } from "../data/mergeContent";
 import { useInView } from "../hooks/useInView";
 import { EASE_OUT_EXPO, SplitReveal } from "./motion/SplitReveal";
 
+function ProjectViewer({ project, onClose }: { project: SiteContent["projects"][number]; onClose: () => void }) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  // showModal gère nativement la touche Échap, le piège du focus et le fond assombri.
+  useEffect(() => {
+    dialogRef.current?.showModal();
+    const previous = document.documentElement.style.overflow;
+    document.documentElement.style.overflow = "hidden";
+    return () => {
+      document.documentElement.style.overflow = previous;
+    };
+  }, []);
+
+  const images = [project.thumbnail, ...(project.gallery ?? [])];
+  const action =
+    "rounded-full px-5 py-3 font-display text-sm font-medium transition-transform hover:scale-105 focus-visible:scale-105";
+
+  return (
+    <dialog
+      ref={dialogRef}
+      onClose={onClose}
+      onClick={(e) => e.target === e.currentTarget && e.currentTarget.close()}
+      aria-label={project.title}
+      className="m-auto max-h-[90dvh] w-[min(92vw,960px)] overflow-y-auto overscroll-contain rounded-[20px] bg-primary-900 p-0 text-white backdrop:bg-black/80"
+    >
+      <div className="flex flex-col gap-5 p-5 sm:p-8">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="font-display text-2xl font-bold">{project.title}</p>
+            <p className="text-primary-100">{project.subtitle}</p>
+          </div>
+          <button
+            type="button"
+            onClick={() => dialogRef.current?.close()}
+            aria-label="Fermer"
+            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/10 text-2xl hover:bg-white/20"
+          >
+            ×
+          </button>
+        </div>
+        {project.description && (
+          <p className="max-w-prose whitespace-pre-line text-primary-100">{project.description}</p>
+        )}
+        <div className="flex flex-wrap gap-3">
+          {project.documentUrl && (
+            <a href={project.documentUrl} target="_blank" rel="noopener noreferrer" className={`${action} bg-white text-primary-900`}>
+              Consulter le PDF
+            </a>
+          )}
+          {project.prototypeUrl && (
+            <a href={project.prototypeUrl} target="_blank" rel="noopener noreferrer" className={`${action} bg-primary-600 text-white`}>
+              Ouvrir le lien
+            </a>
+          )}
+        </div>
+        {images.map((src, i) => (
+          <img key={src} loading="lazy" src={src} alt={`${project.title} — visuel ${i + 1}`} className="h-auto w-full rounded-xl" />
+        ))}
+      </div>
+    </dialog>
+  );
+}
+
 /*
   Les projets ont maintenant de vrais visuels (voir src/data/projects.ts), mais pas encore de
   page de destination individuelle. Un <a href="#"> ferait juste sauter la page en haut au clic,
@@ -25,6 +88,9 @@ function ProjectCard({
   // Entrée : la carte s'ouvre en cercle depuis son centre pendant que l'image dézoome. Au survol, elle
   // s'incline en 3D vers le curseur. L'observation reste sur le wrapper, jamais masqué.
   const reduceMotion = useReducedMotion();
+  // Un projet avec une description, un PDF ou une galerie s'ouvre dans une fenêtre ; les autres gardent leur lien direct.
+  const [isOpen, setIsOpen] = useState(false);
+  const hasDetails = Boolean(project.description || project.documentUrl || project.gallery?.length);
   const delay = ((dataIndex ?? 0) % 3) * 0.12;
   const rotateX = useSpring(useMotionValue(0), { stiffness: 180, damping: 18 });
   const rotateY = useSpring(useMotionValue(0), { stiffness: 180, damping: 18 });
@@ -87,10 +153,10 @@ function ProjectCard({
           Le dégradé est aussi plus léger sous sm (photo visible en permanence, pas juste au survol) :
           à partir de sm il redevient plus sombre, comme avant, puisqu'il n'apparaît qu'au survol.
         */}
-        <div className="absolute inset-0 flex flex-col justify-end gap-3 bg-gradient-to-t from-primary-900/70 via-primary-900/35 to-transparent p-6 opacity-100 transition-opacity duration-300 sm:from-primary-900 sm:via-primary-900/75 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
+        <div className="pointer-events-none absolute inset-0 flex flex-col justify-end gap-3 bg-gradient-to-t from-primary-900/70 via-primary-900/35 to-transparent p-6 opacity-100 transition-opacity duration-300 sm:from-primary-900 sm:via-primary-900/75 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
           <div className="space-y-1">
             <p className="font-display text-xl leading-tight font-bold text-white md:text-2xl">{project.title}</p>
-            <p className="text-base text-primary-100 md:text-lg">{project.subtitle}</p>
+            <p className="line-clamp-2 text-base text-primary-100 md:text-lg">{project.subtitle}</p>
           </div>
           <span className="w-fit rounded-full bg-white px-4 py-1.5 font-display text-sm font-medium text-primary-900">
             {project.category}
@@ -109,7 +175,7 @@ function ProjectCard({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={`Ouvrir le prototype de ${project.title} dans un nouvel onglet`}
-              className="absolute right-4 bottom-4 z-10 flex size-10 items-center justify-center rounded-full bg-white/90 text-primary-900 shadow-md transition-transform hover:scale-105 focus-visible:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:size-11"
+              className="pointer-events-auto absolute right-4 bottom-4 z-10 flex size-10 items-center justify-center rounded-full bg-white/90 text-primary-900 shadow-md transition-transform hover:scale-105 focus-visible:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:size-11"
             >
               <svg aria-hidden viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={1.75} className="size-5">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M8 5H5a1 1 0 00-1 1v9a1 1 0 001 1h9a1 1 0 001-1v-3" />
@@ -128,7 +194,15 @@ function ProjectCard({
           aria-hidden + tabIndex -1 : l'icône ci-dessus est déjà le lien accessible équivalent, ce
           calque plein cadre ne fait qu'agrandir la zone de tap au doigt, pas doublon au clavier/lecteur d'écran.
         */}
-        {project.prototypeUrl && (
+        {hasDetails && (
+          <button
+            type="button"
+            onClick={() => setIsOpen(true)}
+            aria-label={`Voir le projet ${project.title}`}
+            className="absolute inset-0 z-0 rounded-[20px] focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-white"
+          />
+        )}
+        {!hasDetails && project.prototypeUrl && (
           <a
             href={project.prototypeUrl}
             target="_blank"
@@ -140,6 +214,7 @@ function ProjectCard({
         )}
         </motion.div>
       </motion.div>
+      {isOpen && <ProjectViewer project={project} onClose={() => setIsOpen(false)} />}
     </motion.div>
   );
 }

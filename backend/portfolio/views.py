@@ -10,6 +10,7 @@ from django.core.exceptions import ValidationError
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.utils.text import slugify
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST, require_safe
 
@@ -54,8 +55,11 @@ def content(request):
             "settings": site_settings(),
             "projects": [
                 {"id": str(p.pk), "title": p.title, "subtitle": p.subtitle, "category": p.category,
-                 "thumbnail": file_url(p.image_id), "prototypeUrl": p.prototype_url or None}
-                for p in visible(models.Project)
+                 "description": p.description,
+                 "thumbnail": file_url(p.image_id), "prototypeUrl": p.prototype_url or None,
+                 "documentUrl": file_url(p.document_id),
+                 "gallery": [file_url(i.image_id) for i in p.gallery.all() if i.image_id]}
+                for p in visible(models.Project).prefetch_related("gallery")
             ],
             "experiences": [
                 {"role": e.role, "duration": e.duration, "period": e.period, "description": e.description,
@@ -106,7 +110,12 @@ def media_file(request, pk):
     response["Cache-Control"] = "public, max-age=31536000, immutable"
     response["X-Content-Type-Options"] = "nosniff"
     if media.content_type == "application/pdf":
-        response["Content-Disposition"] = 'attachment; filename="CV-Hans-Dossou.pdf"'
+        project = models.Project.objects.filter(document_id=media.pk).first()
+        if project:
+            # Une charte se consulte dans le navigateur ; le CV, lui, se télécharge.
+            response["Content-Disposition"] = f'inline; filename="{slugify(project.title) or "document"}.pdf"'
+        else:
+            response["Content-Disposition"] = 'attachment; filename="CV-Hans-Dossou.pdf"'
     return response
 
 
