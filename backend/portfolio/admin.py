@@ -55,7 +55,52 @@ def image_admin(model_class, label):
     admin.site.register(model_class, ImageAdmin, form=upload_form(model_class, "image", label, media.prepare_image, required=True))
 
 
-image_admin(models.Project, "Nouvelle image")
+class ProjectForm(upload_form(models.Project, "image", "Nouvelle image de couverture", media.prepare_image, required=True)):
+    new_document = forms.FileField(
+        label="Nouveau document PDF (charte graphique, 4 Mo maximum)", required=False,
+    )
+    remove_document = forms.BooleanField(label="Retirer le PDF actuel", required=False)
+
+    def clean_new_document(self):
+        upload = self.cleaned_data.get("new_document")
+        return media.prepare_pdf(upload) if upload else None
+
+    def save(self, commit=True):
+        prepared = self.cleaned_data.get("new_document")
+        if prepared:
+            content, content_type = prepared
+            self.instance.document = models.Media.objects.create(content=content, content_type=content_type)
+        elif self.cleaned_data.get("remove_document"):
+            self.instance.document = None
+        return super().save(commit)
+
+
+class ProjectImageInline(admin.TabularInline):
+    model = models.ProjectImage
+    form = upload_form(models.ProjectImage, "image", "Fichier image", media.prepare_image, required=True)
+    fields = ["preview", "new_image", "order"]
+    readonly_fields = ["preview"]
+    extra = 3
+    verbose_name_plural = "Galerie (facultatif) : ajoutez 3 images à la fois, puis enregistrez"
+
+    @admin.display(description="image actuelle")
+    def preview(self, obj):
+        return format_html('<img src="{}" style="max-height:80px">', obj.image.url) if obj and obj.image else "—"
+
+
+@admin.register(models.Project)
+class ProjectAdmin(ImageAdmin):
+    form = ProjectForm
+    inlines = [ProjectImageInline]
+    readonly_fields = ["preview", "current_document"]
+
+    @admin.display(description="PDF actuel")
+    def current_document(self, obj):
+        if obj and obj.document_id:
+            return format_html('<a href="/api/media/{}" target="_blank">Ouvrir le PDF</a>', obj.document_id)
+        return "—"
+
+
 image_admin(models.Experience, "Nouveau logo")
 image_admin(models.Testimonial, "Nouvelle photo")
 for model in (models.Service, models.Strength, models.Skill, models.Stat):

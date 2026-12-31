@@ -39,14 +39,34 @@ class Project(Ordered):
     title = models.CharField("titre", max_length=120)
     subtitle = models.CharField("sous-titre", max_length=160, blank=True)
     category = models.CharField("catégorie", max_length=40, choices=CATEGORIES, default="UI/UX")
-    prototype_url = models.URLField("lien du prototype", max_length=600, blank=True)
-    image = media_link("image")
+    prototype_url = models.URLField(
+        "lien du prototype", max_length=600, blank=True,
+        help_text="Figma ou autre lien. Sert aussi pour un PDF trop lourd, hébergé ailleurs (ex. Google Drive).",
+    )
+    image = media_link("image de couverture")
+    document = media_link("document PDF")
 
     class Meta(Ordered.Meta):
         verbose_name = "projet"
 
     def __str__(self):
         return self.title
+
+
+class ProjectImage(models.Model):
+    """Image supplémentaire d'un projet, affichée dans sa galerie."""
+
+    project = models.ForeignKey(Project, on_delete=models.CASCADE, related_name="gallery")
+    order = models.PositiveIntegerField("ordre", default=0)
+    image = media_link("image")
+
+    class Meta:
+        ordering = ["order", "id"]
+        verbose_name = "image de la galerie"
+        verbose_name_plural = "images de la galerie"
+
+    def __str__(self):
+        return f"Image {self.pk}"
 
 
 class Experience(Ordered):

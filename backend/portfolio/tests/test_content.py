@@ -118,15 +118,53 @@ class AdminEditingTests(TestCase):
     def test_uploading_an_image_attaches_it_to_the_project(self):
         response = self.client.post(
             f"{self.base}project/add/",
-            {"title": "Nouveau", "subtitle": "s", "category": "UI/UX", "order": 1, "published": "on", "new_image": png()},
+            {"title": "Nouveau", "subtitle": "s", "category": "UI/UX", "order": 1, "published": "on", "new_image": png(),
+             "gallery-TOTAL_FORMS": "0", "gallery-INITIAL_FORMS": "0"},
         )
         self.assertEqual(response.status_code, 302)
         self.assertEqual(Project.objects.get().image.content_type, "image/webp")
 
+    def project_data(self, **extra):
+        data = {
+            "title": "Charte Alpha", "category": "Conception graphique", "order": 1, "published": "on",
+            "new_image": png(), "gallery-TOTAL_FORMS": "2", "gallery-INITIAL_FORMS": "0",
+            "gallery-0-order": "0", "gallery-1-order": "0",
+        }
+        data.update(extra)
+        return data
+
+    def test_a_pdf_and_gallery_images_reach_the_site(self):
+        pdf = SimpleUploadedFile("c.pdf", b"%PDF-1.7 charte", "application/pdf")
+        response = self.client.post(
+            f"{self.base}project/add/", self.project_data(new_document=pdf, **{"gallery-0-new_image": png()}),
+        )
+        self.assertEqual(response.status_code, 302)
+        project = self.client.get("/api/content").json()["projects"][0]
+        self.assertEqual(len(project["gallery"]), 1)
+        document = self.client.get(project["documentUrl"])
+        self.assertEqual(document["Content-Disposition"], 'inline; filename="charte-alpha.pdf"')
+
+    def test_a_fake_pdf_is_refused(self):
+        fake = SimpleUploadedFile("c.pdf", b"MZ", "application/pdf")
+        response = self.client.post(f"{self.base}project/add/", self.project_data(new_document=fake))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(Project.objects.count(), 0)
+
+    def test_the_pdf_can_be_removed(self):
+        media = store_pdf(SimpleUploadedFile("c.pdf", b"%PDF-1.7 charte"))
+        project = Project.objects.create(title="P", image=store_image(png()), document=media)
+        data = self.project_data(remove_document="on", **{"gallery-TOTAL_FORMS": "0"})
+        del data["new_image"]
+        response = self.client.post(f"{self.base}project/{project.pk}/change/", data)
+        self.assertEqual(response.status_code, 302)
+        project.refresh_from_db()
+        self.assertIsNone(project.document)
+
     def test_a_bad_file_shows_a_form_error(self):
         response = self.client.post(
             f"{self.base}project/add/",
-            {"title": "N", "category": "UI/UX", "order": 1, "new_image": SimpleUploadedFile("a.png", b"nope")},
+            {"title": "N", "category": "UI/UX", "order": 1, "new_image": SimpleUploadedFile("a.png", b"nope"),
+             "gallery-TOTAL_FORMS": "0", "gallery-INITIAL_FORMS": "0"},
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Project.objects.count(), 0)
@@ -137,7 +175,8 @@ class AdminEditingTests(TestCase):
                 self.assertEqual(self.client.get(f"{self.base}{name}/add/").status_code, 200)
 
     def test_a_project_cannot_be_saved_without_an_image(self):
-        response = self.client.post(f"{self.base}project/add/", {"title": "N", "category": "UI/UX", "order": 1})
+        response = self.client.post(f"{self.base}project/add/", {"title": "N", "category": "UI/UX", "order": 1,
+                                                                 "gallery-TOTAL_FORMS": "0", "gallery-INITIAL_FORMS": "0"})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(Project.objects.count(), 0)
 

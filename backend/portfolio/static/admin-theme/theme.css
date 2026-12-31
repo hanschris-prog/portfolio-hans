@@ -669,6 +669,12 @@ select,
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
+/* La hauteur fixe de Django coupait le texte des listes déroulantes. */
+select {
+  height: auto;
+  min-height: 40px;
+}
+
 input:focus,
 textarea:focus,
 select:focus {
