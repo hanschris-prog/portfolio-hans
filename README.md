@@ -15,6 +15,10 @@ npm run dev
 
 Dans `backend/` (Django). Il gère projets, expériences, services, témoignages, points forts, compétences, chiffres clés, coordonnées et CV. Le site lit ce contenu via `/api/content` ; si l'API ne répond pas, il affiche le contenu intégré de `src/data/`.
 
+### Galerie
+
+La page `/galerie.html` montre les œuvres ajoutées dans l'admin (rubrique « Galerie » : titre, catégorie, image, « à la une », ordre). Tant qu'il n'y en a aucune, elle affiche les projets du portfolio. Après une mise à jour qui ajoute une migration, lancer `migrate` contre la base en ligne.
+
 En local, depuis `backend/` :
 
 ```powershell

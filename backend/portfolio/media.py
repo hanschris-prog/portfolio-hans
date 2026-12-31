@@ -20,18 +20,27 @@ def _read(upload):
     return upload.read()
 
 
-def prepare_image(upload):
+def prepare_image(upload, max_side=MAX_SIDE):
     data = _read(upload)
     try:
         with Image.open(io.BytesIO(data), formats=IMAGE_FORMATS) as source:
             image = ImageOps.exif_transpose(source)
-            image.thumbnail((MAX_SIDE, MAX_SIDE))
+            image.thumbnail((max_side, max_side))
             if image.mode not in ("RGB", "RGBA"):
                 image = image.convert("RGBA")
             output = io.BytesIO()
             image.save(output, "WEBP", quality=85)
     except Exception as error:
         raise ValidationError("Image illisible. Formats acceptés : PNG, JPEG, WebP.") from error
+    return output.getvalue(), "image/webp"
+
+
+def thumbnail_of(content, side):
+    """Copie réduite d'une image déjà contrôlée (contenu WebP)."""
+    with Image.open(io.BytesIO(content), formats=["WEBP"]) as image:
+        image.thumbnail((side, side))
+        output = io.BytesIO()
+        image.save(output, "WEBP", quality=82)
     return output.getvalue(), "image/webp"
 
 

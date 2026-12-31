@@ -49,6 +49,29 @@ class Project(Ordered):
         return self.title
 
 
+class Artwork(Ordered):
+    """Une œuvre de la galerie (page /galerie.html)."""
+
+    CATEGORIES = [(c, c) for c in ("Affiches et flyers", "Logos et identités", "Mockups et packaging")]
+
+    title = models.CharField("titre", max_length=120)
+    category = models.CharField("catégorie", max_length=40, choices=CATEGORIES, default=CATEGORIES[0][0])
+    description = models.CharField("description courte", max_length=200, blank=True)
+    year = models.PositiveSmallIntegerField("année", null=True, blank=True)
+    featured = models.BooleanField("à la une", default=False, help_text="Montrée en premier, dès l'entrée.")
+    image = media_link("image")
+    thumbnail = media_link("vignette")
+
+    class Meta:
+        verbose_name = "œuvre de la galerie"
+        verbose_name_plural = "galerie"
+        # À la une d'abord, puis l'ordre choisi, puis les plus récentes.
+        ordering = ["-featured", "order", "-id"]
+
+    def __str__(self):
+        return self.title
+
+
 class Experience(Ordered):
     role = models.CharField("poste", max_length=120)
     duration = models.CharField("durée", max_length=40, blank=True)

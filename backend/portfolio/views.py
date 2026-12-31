@@ -86,6 +86,19 @@ def content(request):
 
 
 @require_safe
+def gallery(request):
+    """Œuvres de la galerie. Séparé de /api/content pour ne pas alourdir la page d'accueil."""
+    works = visible(models.Artwork).filter(image__isnull=False)
+    response = JsonResponse({"works": [
+        {"id": str(a.pk), "title": a.title, "category": a.category, "description": a.description,
+         "year": a.year, "image": file_url(a.image_id), "thumbnail": file_url(a.thumbnail_id or a.image_id)}
+        for a in works
+    ]})
+    response["Cache-Control"] = "public, max-age=0, s-maxage=60"
+    return response
+
+
+@require_safe
 def media_file(request, pk):
     media = get_object_or_404(models.Media, pk=pk)
     response = HttpResponse(bytes(media.content), content_type=media.content_type)

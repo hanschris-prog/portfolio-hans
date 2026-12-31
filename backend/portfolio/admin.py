@@ -58,6 +58,32 @@ def image_admin(model_class, label):
 image_admin(models.Project, "Nouvelle image")
 image_admin(models.Experience, "Nouveau logo")
 image_admin(models.Testimonial, "Nouvelle photo")
+# Vignette assez nette pour la salle en 3D, assez légère pour en charger 24 sur un téléphone.
+THUMBNAIL_SIDE = 720
+
+
+@admin.register(models.Artwork)
+class ArtworkAdmin(ImageAdmin):
+    form = upload_form(models.Artwork, "image", "Nouvelle image", media.prepare_image, required=True)
+    list_display = ["miniature", "__str__", "category", "featured", "order", "published"]
+    list_display_links = ["miniature", "__str__"]
+    list_editable = ["category", "featured", "order", "published"]
+    list_filter = ["category", "featured", "published"]
+    search_fields = ["title", "description"]
+    list_per_page = 50
+    save_on_top = True
+
+    @admin.display(description="aperçu")
+    def miniature(self, obj):
+        return format_html('<img src="{}" style="max-height:52px">', obj.thumbnail.url) if obj.thumbnail else "—"
+
+    def save_model(self, request, obj, form, change):
+        if form.cleaned_data.get("new_image") or not obj.thumbnail_id:
+            content, content_type = media.thumbnail_of(bytes(obj.image.content), THUMBNAIL_SIDE)
+            obj.thumbnail = models.Media.objects.create(content=content, content_type=content_type)
+        super().save_model(request, obj, form, change)
+
+
 for model in (models.Service, models.Strength, models.Skill, models.Stat):
     admin.site.register(model, OrderedAdmin)
 

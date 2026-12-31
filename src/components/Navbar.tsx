@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { label: "Projets", href: "#projets" },
   { label: "à propos", href: "#a-propos" },
   { label: "prestation", href: "#services" },
+  { label: "galerie", href: "/galerie.html" },
   { label: "contact", href: "#contact" },
 ];
 
@@ -52,7 +53,7 @@ export function Navbar() {
   // Scroll-spy : observe chaque section liée depuis la nav et marque comme "active" celle qui
   // occupe la bande centrale du viewport, pour afficher le point sous la rubrique correspondante.
   useEffect(() => {
-    const sections = NAV_LINKS.map((link) => ({
+    const sections = NAV_LINKS.filter((link) => link.href.startsWith("#")).map((link) => ({
       href: link.href,
       el: document.querySelector(link.href),
     })).filter((s): s is { href: string; el: Element } => s.el !== null);
@@ -88,7 +89,7 @@ export function Navbar() {
           <img src={logoHansD} alt="Hans.D" className="h-8 w-auto" />
         </a>
 
-        <nav className="hidden items-center gap-12 md:flex">
+        <nav className="hidden items-center gap-6 md:flex lg:gap-12">
           {NAV_LINKS.map((link) => (
             <a
               key={link.label}

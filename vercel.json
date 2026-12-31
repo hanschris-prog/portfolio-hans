@@ -3,9 +3,11 @@
     "site": { "root": "." },
     "admin": { "root": "backend", "entrypoint": "config.wsgi:application" }
   },
+  "redirects": [{ "source": "/galerie", "destination": "/galerie.html", "permanent": false }],
   "rewrites": [
     { "source": "/", "destination": { "service": "site" } },
     { "source": "/index.html", "destination": { "service": "site" } },
+    { "source": "/galerie\\.html", "destination": { "service": "site" } },
     { "source": "/assets/(.*)", "destination": { "service": "site" } },
     {
       "source": "/(favicon\\.ico|favicon-16x16\\.png|favicon-32x32\\.png|favicon-48x48\\.png|apple-touch-icon\\.png|og-image\\.jpg|robots\\.txt|sitemap\\.xml|cv-hans-dossou\\.pdf)",
