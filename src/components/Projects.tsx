@@ -45,6 +45,9 @@ function ProjectViewer({ project, onClose }: { project: SiteContent["projects"][
             ×
           </button>
         </div>
+        {project.description && (
+          <p className="max-w-prose whitespace-pre-line text-primary-100">{project.description}</p>
+        )}
         <div className="flex flex-wrap gap-3">
           {project.documentUrl && (
             <a href={project.documentUrl} target="_blank" rel="noopener noreferrer" className={`${action} bg-white text-primary-900`}>
@@ -85,9 +88,9 @@ function ProjectCard({
   // Entrée : la carte s'ouvre en cercle depuis son centre pendant que l'image dézoome. Au survol, elle
   // s'incline en 3D vers le curseur. L'observation reste sur le wrapper, jamais masqué.
   const reduceMotion = useReducedMotion();
-  // Un projet avec un PDF ou une galerie s'ouvre dans une fenêtre ; les autres gardent leur lien direct.
+  // Un projet avec une description, un PDF ou une galerie s'ouvre dans une fenêtre ; les autres gardent leur lien direct.
   const [isOpen, setIsOpen] = useState(false);
-  const hasDetails = Boolean(project.documentUrl || project.gallery?.length);
+  const hasDetails = Boolean(project.description || project.documentUrl || project.gallery?.length);
   const delay = ((dataIndex ?? 0) % 3) * 0.12;
   const rotateX = useSpring(useMotionValue(0), { stiffness: 180, damping: 18 });
   const rotateY = useSpring(useMotionValue(0), { stiffness: 180, damping: 18 });
@@ -153,7 +156,7 @@ function ProjectCard({
         <div className="pointer-events-none absolute inset-0 flex flex-col justify-end gap-3 bg-gradient-to-t from-primary-900/70 via-primary-900/35 to-transparent p-6 opacity-100 transition-opacity duration-300 sm:from-primary-900 sm:via-primary-900/75 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
           <div className="space-y-1">
             <p className="font-display text-xl leading-tight font-bold text-white md:text-2xl">{project.title}</p>
-            <p className="text-base text-primary-100 md:text-lg">{project.subtitle}</p>
+            <p className="line-clamp-2 text-base text-primary-100 md:text-lg">{project.subtitle}</p>
           </div>
           <span className="w-fit rounded-full bg-white px-4 py-1.5 font-display text-sm font-medium text-primary-900">
             {project.category}

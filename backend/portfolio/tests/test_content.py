@@ -144,6 +144,15 @@ class AdminEditingTests(TestCase):
         document = self.client.get(project["documentUrl"])
         self.assertEqual(document["Content-Disposition"], 'inline; filename="charte-alpha.pdf"')
 
+    def test_only_the_title_is_required_among_the_texts(self):
+        response = self.client.post(f"{self.base}project/add/", self.project_data(subtitle="", description=""))
+        self.assertEqual(response.status_code, 302)
+
+    def test_the_description_reaches_the_site(self):
+        self.client.post(f"{self.base}project/add/", self.project_data(description="Ligne 1\nLigne 2"))
+        project = self.client.get("/api/content").json()["projects"][0]
+        self.assertEqual(project["description"].splitlines(), ["Ligne 1", "Ligne 2"])
+
     def test_a_fake_pdf_is_refused(self):
         fake = SimpleUploadedFile("c.pdf", b"MZ", "application/pdf")
         response = self.client.post(f"{self.base}project/add/", self.project_data(new_document=fake))

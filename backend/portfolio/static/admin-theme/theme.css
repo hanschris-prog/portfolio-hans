@@ -669,10 +669,41 @@ select,
   transition: border-color 0.15s, box-shadow 0.15s;
 }
 
-/* La hauteur fixe de Django coupait le texte des listes déroulantes. */
-select {
+/* La hauteur fixe de Django coupait le texte des listes déroulantes. Sur écran étroit, il la
+   réimpose avec « .aligned .form-row select » : il faut donc des sélecteurs aussi précis. */
+select:not([multiple]),
+.form-row select:not([multiple]),
+.aligned .form-row select:not([multiple]) {
   height: auto;
-  min-height: 40px;
+  min-height: 42px;
+  padding: 8px 12px;
+  line-height: 1.4;
+}
+
+/* Titre et sous-titre d'un projet : assez larges pour être relus en entier. */
+#id_title,
+#id_subtitle,
+#id_description {
+  box-sizing: border-box;
+  width: 640px;
+  max-width: 100%;
+}
+
+/* Petit écran : rien ne doit dépasser de la carte du formulaire. */
+@media (max-width: 767px) {
+  .aligned .form-row,
+  .aligned .form-row > div,
+  .aligned .form-row .flex-container,
+  .aligned .form-row .flex-container > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .aligned .form-row input:not([type="checkbox"]):not([type="radio"]),
+  .aligned .form-row textarea {
+    box-sizing: border-box;
+    max-width: 100%;
+  }
 }
 
 input:focus,

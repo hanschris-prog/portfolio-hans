@@ -55,6 +55,7 @@ def content(request):
             "settings": site_settings(),
             "projects": [
                 {"id": str(p.pk), "title": p.title, "subtitle": p.subtitle, "category": p.category,
+                 "description": p.description,
                  "thumbnail": file_url(p.image_id), "prototypeUrl": p.prototype_url or None,
                  "documentUrl": file_url(p.document_id),
                  "gallery": [file_url(i.image_id) for i in p.gallery.all() if i.image_id]}

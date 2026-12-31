@@ -37,7 +37,13 @@ class Project(Ordered):
     CATEGORIES = [(c, c) for c in ("UI/UX", "Conception d'applications", "Conception graphique")]
 
     title = models.CharField("titre", max_length=120)
-    subtitle = models.CharField("sous-titre", max_length=160, blank=True)
+    subtitle = models.CharField(
+        "sous-titre", max_length=160, blank=True, help_text="Facultatif. Une phrase courte, affichée sur la carte.",
+    )
+    description = models.TextField(
+        "description", max_length=2000, blank=True,
+        help_text="Facultatif. Le contexte et vos choix, affichés quand on ouvre le projet.",
+    )
     category = models.CharField("catégorie", max_length=40, choices=CATEGORIES, default="UI/UX")
     prototype_url = models.URLField(
         "lien du prototype", max_length=600, blank=True,

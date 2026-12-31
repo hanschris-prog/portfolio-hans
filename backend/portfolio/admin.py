@@ -92,6 +92,10 @@ class ProjectImageInline(admin.TabularInline):
 class ProjectAdmin(ImageAdmin):
     form = ProjectForm
     inlines = [ProjectImageInline]
+    fields = [
+        "title", "subtitle", "description", "category", "prototype_url",
+        "new_image", "preview", "new_document", "current_document", "remove_document", "order", "published",
+    ]
     readonly_fields = ["preview", "current_document"]
 
     @admin.display(description="PDF actuel")
